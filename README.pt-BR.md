@@ -5,17 +5,23 @@
 [![CI](https://github.com/viniciusteixeira/agent-brain-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/viniciusteixeira/agent-brain-rag/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/agent-brain-rag)](https://www.npmjs.com/package/agent-brain-rag)
 [![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![roda em Node.js e Bun](https://img.shields.io/badge/roda%20em-Node.js%20%C2%B7%20Bun-black)](#bun)
 
 [![agent-brain-rag: deixe seu agente mais inteligente com os dados da sua empresa](docs/img/lp.png)](https://viniciusteixeira.github.io/agent-brain-rag/)
 
 **Seu agente inventa porque não conhece sua empresa.** O agent-brain-rag transforma o histórico de WhatsApp, e-mail e Slack do suporte numa base de conhecimento revisada e num pack pronto para o agente: prompt para o Lovable ou o v0, base no Supabase e busca pronta para o Vercel AI SDK. Grátis, open source e rodando no seu computador.
 
 ```bash
-npx agent-brain-rag demo   # painel com um exemplo pronto: veja a aba Testar
-npx agent-brain-rag        # comece com as suas conversas
+# Node.js (npm)
+npx agent-brain-rag demo    # painel com um exemplo pronto: veja a aba Testar
+npx agent-brain-rag         # comece com as suas conversas
+
+# Bun
+bunx agent-brain-rag demo
+bunx agent-brain-rag
 ```
 
-Ou com o [Bun](https://bun.sh): `bunx agent-brain-rag demo` (use `bunx --bun` para rodar no runtime do Bun). Precisa do Node.js 20+ ou do Bun 1.1+.
+Funciona com **Node.js 20+** e com o **[Bun](https://bun.sh) 1.1+**. Veja a seção [Bun](#bun) para rodar no runtime do Bun.
 
 ## Teste real
 
@@ -79,6 +85,25 @@ Não há custo de embeddings nem dependência de `pgvector`.
 - Dados pessoais saem antes de qualquer IA. Com Claude, GPT ou Gemini, só vai para a nuvem o texto já anonimizado, e a chave fica só na memória.
 - Os arquivos originais ficam em `.agent-brain-rag/` na pasta onde você rodou o comando.
 
+## Bun
+
+O agent-brain-rag roda no Bun sem nenhuma configuração extra, e o CI testa cada commit no Bun, além do Node.js 20 e 22.
+
+```bash
+bunx agent-brain-rag demo          # usa o Node.js se estiver instalado (o shebang do comando)
+bunx --bun agent-brain-rag demo    # força o runtime do Bun
+bun add -g agent-brain-rag         # instalação global: depois rode `agent-brain-rag` ou `agentbrain`
+```
+
+Para desenvolver, o Bun roda o TypeScript direto do código:
+
+```bash
+bun install
+bun src/cli.ts demo --force        # painel com o exemplo
+bun run test                       # vitest
+bun run typecheck
+```
+
 ## Pelo terminal
 
 ```bash
@@ -95,8 +120,8 @@ npx agent-brain-rag export             # knowledge-pack.zip
 
 ```bash
 git clone https://github.com/viniciusteixeira/agent-brain-rag.git
-cd agent-brain-rag && npm install      # ou: bun install
-npm run demo           # painel com o exemplo (com Bun: bun src/cli.ts demo --force)
+cd agent-brain-rag && npm install      # ou: bun install (veja a seção Bun)
+npm run demo           # painel com o exemplo
 npm test               # vitest
 npm run typecheck
 npm run docs:teste -- --model llama3.2   # teste real nos exemplos (Ollama ou chave)

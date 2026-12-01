@@ -5,17 +5,23 @@
 [![CI](https://github.com/viniciusteixeira/agent-brain-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/viniciusteixeira/agent-brain-rag/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/agent-brain-rag)](https://www.npmjs.com/package/agent-brain-rag)
 [![license MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![runs on Node.js and Bun](https://img.shields.io/badge/runs%20on-Node.js%20%C2%B7%20Bun-black)](#bun)
 
 [![agent-brain-rag: make your agent smarter with your company's data](docs/img/lp-en.png)](https://viniciusteixeira.github.io/agent-brain-rag/?lang=en)
 
 **Your agent makes things up because it doesn't know your company.** agent-brain-rag turns your support history from WhatsApp, email and Slack into a reviewed knowledge base and a ready-to-use pack for your agent: a prompt for Lovable or v0, the knowledge base in Supabase and a search tool for the Vercel AI SDK. Free, open source and running on your own computer.
 
 ```bash
-npx agent-brain-rag demo   # dashboard with a ready-made example: open the Test tab
-npx agent-brain-rag        # start with your own conversations
+# Node.js (npm)
+npx agent-brain-rag demo    # dashboard with a ready-made example: open the Test tab
+npx agent-brain-rag         # start with your own conversations
+
+# Bun
+bunx agent-brain-rag demo
+bunx agent-brain-rag
 ```
 
-Or with [Bun](https://bun.sh): `bunx agent-brain-rag demo` (use `bunx --bun` to run on the Bun runtime). Requires Node.js 20+ or Bun 1.1+.
+Works with **Node.js 20+** and **[Bun](https://bun.sh) 1.1+**. See [Bun](#bun) for running on the Bun runtime.
 
 > **Built for Brazilian Portuguese.** It reads PT-BR WhatsApp exports, removes Brazilian personal data (CPF, CNPJ, CEP, under LGPD), searches with Postgres Portuguese full-text search, and the dashboard is in Portuguese. Email and Slack work in any language, but extraction and search are tuned for Portuguese.
 
@@ -81,6 +87,25 @@ No embedding costs and no `pgvector` dependency.
 - Personal data is removed before any AI. With Claude, GPT or Gemini, only already-anonymized text is sent to the cloud, and the API key is kept in memory only.
 - Original files stay in `.agent-brain-rag/` in the folder where you ran the command.
 
+## Bun
+
+agent-brain-rag runs on Bun with no extra setup, and CI tests every commit on Bun as well as Node.js 20 and 22.
+
+```bash
+bunx agent-brain-rag demo          # uses Node.js if installed (the command's shebang)
+bunx --bun agent-brain-rag demo    # forces the Bun runtime
+bun add -g agent-brain-rag         # global install: then run `agent-brain-rag` or `agentbrain`
+```
+
+For development, Bun runs the TypeScript sources directly:
+
+```bash
+bun install
+bun src/cli.ts demo --force        # dashboard with the example
+bun run test                       # vitest
+bun run typecheck
+```
+
 ## From the terminal
 
 ```bash
@@ -97,8 +122,8 @@ npx agent-brain-rag export             # knowledge-pack.zip
 
 ```bash
 git clone https://github.com/viniciusteixeira/agent-brain-rag.git
-cd agent-brain-rag && npm install      # or: bun install
-npm run demo           # dashboard with the example (with Bun: bun src/cli.ts demo --force)
+cd agent-brain-rag && npm install      # or: bun install (see Bun above)
+npm run demo           # dashboard with the example
 npm test               # vitest
 npm run typecheck
 npm run docs:teste -- --model llama3.2   # real test on the examples (Ollama or an API key)
