@@ -1,0 +1,60 @@
+[
+  {
+    "id": "U01LIA",
+    "team_id": "T0ENCAIXE",
+    "name": "lia",
+    "real_name": "Lia Martins",
+    "is_bot": false,
+    "profile": {
+      "real_name": "Lia Martins",
+      "display_name": "Lia",
+      "title": "Sucesso do cliente"
+    }
+  },
+  {
+    "id": "U02CAIO",
+    "team_id": "T0ENCAIXE",
+    "name": "caio.prado",
+    "real_name": "Caio Prado",
+    "is_bot": false,
+    "profile": {
+      "real_name": "Caio Prado",
+      "display_name": "Caio",
+      "title": "Engenharia"
+    }
+  },
+  {
+    "id": "U03RENATA",
+    "team_id": "T0ENCAIXE",
+    "name": "renata.alves",
+    "real_name": "Renata Alves",
+    "is_bot": false,
+    "is_restricted": true,
+    "profile": {
+      "real_name": "Renata Alves",
+      "display_name": "Renata (rede de salões)"
+    }
+  },
+  {
+    "id": "U04TIAGO",
+    "team_id": "T0ENCAIXE",
+    "name": "tiago.nunes",
+    "real_name": "Tiago Nunes",
+    "is_bot": false,
+    "is_ultra_restricted": true,
+    "profile": {
+      "real_name": "Tiago Nunes",
+      "display_name": ""
+    }
+  },
+  {
+    "id": "USLACKBOT",
+    "team_id": "T0ENCAIXE",
+    "name": "slackbot",
+    "real_name": "Slackbot",
+    "is_bot": false,
+    "profile": {
+      "real_name": "Slackbot"
+    }
+  }
+]

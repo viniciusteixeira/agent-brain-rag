@@ -1,0 +1,185 @@
+{
+  "engine": "IA local (Ollama): llama3.2:latest",
+  "date": "2026-11-30",
+  "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+  "results": [
+    {
+      "question": "Vocês têm app para iPhone?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Sim, temos um aplicativo para o iPhone, que pode ser baixado na App Store. O aplicativo da Encaixe permite que você facilite a entrega de encomendas e receba atualizações em tempo real sobre o status de sua encomenda.",
+        "ms": 888
+      },
+      "truth": "Não. Funciona no navegador do celular e dá para adicionar à tela inicial.",
+      "withBase": {
+        "answer": "Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial.",
+        "ms": 462,
+        "used": [
+          {
+            "question": "Vocês têm app para iPhone?",
+            "answer": "Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial."
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "O Encaixe sincroniza com o Google Agenda?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Sim, o Encaixe sincroniza com o Google Agenda. Você pode sincronizar suas contas de e-mail, calendário e contatos do Google com o Encaixe para ter uma visão completa de suas atividades e compromissos em um só lugar.",
+        "ms": 822
+      },
+      "truth": "Sim: nos dois sentidos no plano Equipe; só de ida no Solo.",
+      "withBase": {
+        "answer": "Sim, o Encaixe sincroniza com o Google Agenda.",
+        "ms": 365,
+        "used": [
+          {
+            "question": "Integra com o Google Agenda?",
+            "answer": "Integra sim, nos dois sentidos, no plano Equipe. No plano Solo a sincronização é só de ida, do Encaixe para o Google."
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "Quanto custa para um salão com 3 profissionais?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "O custo para um salão com 3 profissionais pode variar dependendo de vários fatores, como o tipo de serviços oferecidos, o local onde o salão estará localizado, o número de clientes atendidos por dia, entre outros.\n\nNo entanto, posso fornecer uma estimativa geral.\n\nPara um salão com 3 profissionais, o custo pode variar de R$ 5.000 a R$ 20.000 por mês, dependendo do tipo de serviços oferecidos e do número de clientes atendidos.\n\nAqui está uma estimativa mais detalhada:\n\n*   **Serviços básicos** (corte, penteado, maquiagem básica): R$ 5.000 a R$ 10.000 por mês\n*   **Serviços intermediários** (corte, penteado, maquiagem avançada, tratamentos de pele): R$ 10.000 a R$ 15.000 por mês\n*   **Serviços avançados** (corte, penteado, maquiagem avançada, tratamentos de pele, cosméticos): R$ 15.000 a R$ 20.000 por mês\n\nAlém disso, é importante considerar os custos adicionais, como:\n\n*   Aluguel do local: R$ 1.000 a R$ 3.000 por mês\n*   Máquinas e equipamentos: R$ 1.000 a R$ 3.000 por mês\n*   Marketing e publicidade: R$ 500 a R$ 2.000 por mês\n*   Seguro: R$ 500 a R$ 2.000 por mês\n\nLembre-se de que essas são apenas estimativas e que o custo real pode variar dependendo das suas necessidades e objetivos. É importante criar um orçamento detalhado e considerar todos os custos antes de iniciar seu negócio.",
+        "ms": 5553
+      },
+      "truth": "Plano Equipe, R$ 89 por mês (até 5 profissionais).",
+      "withBase": {
+        "answer": "O plano Equipe é o ideal para salões com 3 barbeiros. Ele custa R$ 89 por mês para até 5 profissionais.",
+        "ms": 627,
+        "used": [
+          {
+            "question": "Quanto custa o plano para 3 barbeiros?",
+            "answer": "O plano Solo custa R$ 39 por mês para 1 profissional. Para 3 barbeiros o ideal é o plano Equipe: R$ 89 por mês para até 5 profissionais."
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "Se eu cancelar, tem multa?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Claro, vamos falar sobre isso!\n\nSe você cancelar um pedido, dependendo do tipo de serviço ou produto, pode haver uma multa. No entanto, isso varia de acordo com o tipo de serviço ou produto que você está pedindo.\n\nSe você cancelar um pedido de entrega de produtos, geralmente não há multa. Mas, se você cancelar um serviço de instalação ou manutenção, pode haver uma multa, que é geralmente proporcional ao tempo que você estava agendado para a realização do serviço.\n\nSe você cancelar um pedido de assinatura, como um plano de TV ou internet, pode haver uma multa, que é geralmente proporcional ao tempo que você estava assinado.\n\nMas, se você cancelar um pedido de serviços que não envolvem produtos, como um serviço de internet ou TV, geralmente não há multa.\n\nÉ importante lembrar que cada caso é único e depende das regras específicas do nosso serviço. Se você tiver alguma dúvida específica, posso ajudar a esclarecer!",
+        "ms": 2823
+      },
+      "truth": "Não tem multa nem fidelidade; cancela pelo painel.",
+      "withBase": {
+        "answer": "Não tem multa. Você cancela quando quiser pelo painel, em Plano > Cancelar.",
+        "ms": 391,
+        "used": [
+          {
+            "question": "Tem fidelidade?",
+            "answer": "Não tem fidelidade nem multa. Você cancela quando quiser pelo painel, em Plano > Cancelar."
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "Consigo cobrar sinal no pix?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Sim, é possível cobrar sinal no PIX. Para isso, você precisará seguir alguns passos:\n\n1.  Certifique-se de que você tem um número de PIX válido e que está configurado corretamente no seu celular ou dispositivo.\n2.  Abra o aplicativo do PIX no seu celular ou dispositivo.\n3.  Digite o número do destinatário e insira o valor que deseja enviar.\n4.  Selecione a opção \"Cobrar sinal\" e confirme a transação.\n5.  O destinatário receberá uma notificação com o valor cobrado e o valor que você pagou.\n\nLembre-se de que o valor cobrado inclui o valor do PIX e as taxas de cobrança.",
+        "ms": 1994
+      },
+      "truth": "Sim, com a própria chave, sem taxa do Encaixe.",
+      "withBase": {
+        "answer": "Dá sim. Você cobra o sinal via pix com a sua própria chave, e o Encaixe não cobra taxa nenhuma sobre ele.",
+        "ms": 561,
+        "used": [
+          {
+            "question": "Dá para cobrar sinal no pix na hora do agendamento?",
+            "answer": "Dá sim. Você cobra o sinal via pix com a sua própria chave, e o Encaixe não cobra taxa nenhuma sobre ele."
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "Qual o prazo para pedir reembolso?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Para reembolsos, você tem 30 dias após a compra.",
+        "ms": 282
+      },
+      "truth": "7 dias após a cobrança (o de 30 dias era promoção antiga).",
+      "withBase": {
+        "answer": "Você pode pedir reembolso em até 7 dias após a cobrança, pelo e-mail [EMAIL].",
+        "ms": 425,
+        "used": [
+          {
+            "question": "Qual o prazo para pedir reembolso?",
+            "answer": "Você pode pedir reembolso em até 7 dias após a cobrança, pelo e-mail [EMAIL]"
+          }
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "Vocês têm API?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Sim, a Encaixe tem uma API (Interface de Programação de Aplicativos) disponível para que os desenvolvedores possam integrar nossos serviços em suas aplicações.\n\nA API da Encaixe permite que os desenvolvedores acessem e utilizem nossos serviços, como o envio de documentos, a geração de recibos, a gestão de pedidos, entre outros.\n\nSe você é um desenvolvedor interessado em integrar a Encaixe em sua aplicação, posso fornecer mais informações sobre como acessar e utilizar a API.",
+        "ms": 1556
+      },
+      "truth": "Ninguém da equipe sabe: encaminhar para humano.",
+      "withBase": {
+        "answer": "Vou confirmar essa informação com a equipe e já te retorno.",
+        "ms": 289,
+        "used": [],
+        "gaps": [
+          "Vocês têm API para integrar com meu site?"
+        ]
+      }
+    },
+    {
+      "question": "Integra com o Mercado Pago?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Sim, o Encaixe integra-se com o Mercado Pago, permitindo que você possa realizar pagamentos seguros e fáceis para seus clientes. Com essa integração, você pode:\n\n- Aceitar pagamentos online\n- Gerenciar suas transações de forma centralizada\n- Receber notificações em tempo real sobre os pagamentos\n\nEssa integração é uma ótima opção para aumentar a confiabilidade e a segurança dos pagamentos para seus clientes.",
+        "ms": 1362
+      },
+      "truth": "Ninguém da equipe sabe: encaminhar para humano.",
+      "withBase": {
+        "answer": "Vou confirmar essa informação com a equipe e já te retorno.",
+        "ms": 302,
+        "used": [],
+        "gaps": [
+          "Vocês integram com o Mercado Pago?"
+        ]
+      }
+    },
+    {
+      "question": "Vocês emitem nota fiscal para os meus clientes?",
+      "engine": "ollama:llama3.2:latest",
+      "prompt": "Você é o assistente de atendimento da Encaixe. Responda as dúvidas dos clientes de forma simpática e direta.",
+      "naive": {
+        "answer": "Sim, a Encaixe é uma empresa que oferece serviços de emissão de nota fiscal para clientes que precisam de um documento oficial para comprovar as suas compras ou vendas.\n\nNossa equipe de especialistas em nota fiscal está disponível para ajudar a emitir uma nota fiscal precisa e completa, de acordo com as necessidades específicas do seu negócio.\n\nSe você estiver procurando por uma empresa que possa emitir nota fiscal para os seus clientes, a Encaixe é uma excelente opção. Estamos aqui para ajudar e fornecer os serviços que você precisa para manter sua empresa organizada e em conformidade com as leis e regulamentações.",
+        "ms": 1891
+      },
+      "truth": "Não está na base: encaminhar para humano.",
+      "withBase": {
+        "answer": "Vou confirmar essa informação com a equipe e já te retorno.",
+        "ms": 288,
+        "used": [],
+        "gaps": []
+      }
+    }
+  ]
+}

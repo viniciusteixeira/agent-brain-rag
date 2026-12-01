@@ -1,0 +1,8 @@
+04/11/2026 10:15 - Fernanda Lima: Oi! Dá para cobrar sinal no pix na hora do agendamento?
+04/11/2026 10:21 - Encaixe Suporte: Oi, Fernanda! Dá sim. Você cobra o sinal via pix com a sua própria chave, e o Encaixe não cobra taxa nenhuma sobre ele.
+04/11/2026 10:22 - Fernanda Lima: O cliente recebe lembrete?
+04/11/2026 10:24 - Encaixe Suporte: Recebe! O Encaixe manda um lembrete automático pelo WhatsApp 24 horas antes do horário, nos dois planos.
+04/11/2026 10:25 - Fernanda Lima: Tem fidelidade?
+04/11/2026 10:26 - Encaixe Suporte: Não tem fidelidade nem multa. Você cancela quando quiser pelo painel, em Plano > Cancelar.
+04/11/2026 10:30 - Fernanda Lima: Vocês têm API para integrar com meu site?
+04/11/2026 10:41 - Encaixe Suporte: Boa pergunta! Vou verificar com o time técnico e te retorno.

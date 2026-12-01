@@ -1,0 +1,25 @@
+[
+  {
+    "type": "message",
+    "user": "U03RENATA",
+    "text": "Vocês têm API? Queremos integrar com o nosso site.",
+    "ts": "1795529700.000100",
+    "thread_ts": "1795529700.000100",
+    "reply_count": 1
+  },
+  {
+    "type": "message",
+    "user": "U02CAIO",
+    "text": "Vou ver com o time e te falo.",
+    "ts": "1795531200.000100",
+    "thread_ts": "1795529700.000100"
+  },
+  {
+    "type": "message",
+    "subtype": "bot_message",
+    "bot_id": "B01",
+    "username": "Cobrança",
+    "text": "Fatura #4821 paga",
+    "ts": "1795531800.000100"
+  }
+]

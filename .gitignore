@@ -1,0 +1,8 @@
+node_modules
+dist
+.kpack
+knowledge-pack
+knowledge-pack.zip
+.agent-brain-rag
+CLAUDE.md
+.DS_Store

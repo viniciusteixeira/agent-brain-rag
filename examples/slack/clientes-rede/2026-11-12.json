@@ -1,0 +1,24 @@
+[
+  {
+    "type": "message",
+    "user": "U03RENATA",
+    "text": "<@U03RENATA> entrou no canal",
+    "ts": "1794484800.000100",
+    "subtype": "channel_join"
+  },
+  {
+    "type": "message",
+    "user": "U03RENATA",
+    "text": "Bom dia! Quantas unidades a gente pode ter numa conta só?",
+    "ts": "1794486600.000100",
+    "thread_ts": "1794486600.000100",
+    "reply_count": 1
+  },
+  {
+    "type": "message",
+    "user": "U01LIA",
+    "text": "Bom dia, <@U03RENATA>! No plano Equipe é 1 unidade por conta. Para redes com várias unidades temos o plano Rede, com preço sob consulta com o comercial.",
+    "ts": "1794487260.000100",
+    "thread_ts": "1794486600.000100"
+  }
+]

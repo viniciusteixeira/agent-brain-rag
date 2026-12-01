@@ -1,0 +1,6 @@
+15/09/2026 14:02 - Carla Mendes: Oi, boa tarde!
+15/09/2026 14:02 - Carla Mendes: Vocês têm app para iPhone?
+15/09/2026 14:09 - Encaixe Suporte: Boa tarde, Carla! Não temos app nativo para iPhone nem Android. O Encaixe funciona no navegador do celular e dá para adicionar à tela inicial, como se fosse um app.
+15/09/2026 14:10 - Carla Mendes: Integra com o Google Agenda?
+15/09/2026 14:12 - Encaixe Suporte: Integra sim! No plano Equipe a sincronização é nos dois sentidos. No plano Solo é só de ida, do Encaixe para o Google.
+15/09/2026 14:13 - Carla Mendes: Perfeito, obrigada!

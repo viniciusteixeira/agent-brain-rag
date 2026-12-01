@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>agent-brain-rag carrossel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Carrossel do LinkedIn: 6 slides 1080x1350 (4:5). Gerado em PNG e PDF por scripts/capturas.ts.
+   Mesma identidade de docs/antes-depois.html: céu #4fb3e8, tinta #10223a, laranja #ff7a1a = erro, verde = certo. */
+@page{size:1080px 1350px;margin:0}
+:root{--sky:#4fb3e8;--ink:#10223a;--muted:#4a5d75;--sky2:#e6f4fc;--org:#ff7a1a;--org2:#fff1e6;--ok:#0f7a52;--ok2:#e7f6ef;--line:#d9e4ee;--night:#0b1726}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--ink);font:34px/1.4 Inter,system-ui,sans-serif}
+h1,h2{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.04;font-weight:600}
+.slide{width:1080px;height:1350px;padding:88px 84px 72px;display:flex;flex-direction:column;position:relative;overflow:hidden;break-after:page;background:#fff}
+.slide.sky{background:var(--sky)}
+.slide.mid{justify-content:center}
+.slide.night{background:var(--night);color:#e8f1f8}
+.n{position:absolute;right:84px;bottom:64px;font:600 26px Inter,sans-serif;color:var(--muted)}
+.night .n,.sky .n{color:inherit;opacity:.7}
+.brand{font:700 34px Outfit,sans-serif;letter-spacing:-.01em}
+.brand span{color:var(--sky)}
+.sky .brand span{color:#fff}
+.foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;font-size:26px;color:var(--muted)}
+.kicker{font:600 30px Inter,sans-serif;color:var(--muted);margin-bottom:22px}
+.slide h1{font-size:104px;margin-top:auto}
+.slide h2{font-size:84px;margin-bottom:48px}
+.lead{font-size:42px;line-height:1.35;margin-top:36px;max-width:25ch}
+.side{border-radius:28px;padding:36px 38px;display:flex;flex-direction:column;gap:20px}
+.side.bad{background:var(--org2);border-left:10px solid var(--org)}
+.side.good{background:var(--ok2);border-left:10px solid var(--ok);margin-top:32px}
+.label{font:700 26px Inter,sans-serif}
+.bad .label{color:#c4520a}.good .label{color:var(--ok)}
+.q{font-size:34px;color:var(--muted)}
+.a{font-size:44px;line-height:1.28;font-weight:500}
+.why{font-size:31px;color:var(--muted);line-height:1.35}
+.why b{color:var(--ink)}
+pre{font:28px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;border-radius:22px;padding:28px 30px}
+pre.raw{background:var(--org2)}pre.clean{background:var(--ok2)}
+.pii{color:#c4520a;font-weight:700}.red{color:var(--ok);font-weight:700}
+.step{font:600 31px Inter,sans-serif;margin:34px 0 16px}
+.score{display:flex;align-items:baseline;gap:34px;font-family:Outfit,sans-serif}
+.score .from{font-size:150px;font-weight:600;color:#9fb3c8}
+.score .to{font-size:210px;font-weight:700;color:#4fd39c;line-height:.9}
+.score .arrow{font-size:80px;color:#9fb3c8}
+.shot{margin-top:40px;border-radius:20px;overflow:hidden;border:2px solid #22384e;height:470px}
+.shot img{width:100%;display:block}
+.list{margin-top:36px;display:grid;gap:14px;font-size:32px}
+.list div{display:flex;gap:18px}
+.list b{color:#4fd39c;font-family:Outfit,sans-serif}
+.cta{margin-top:auto;font:600 40px Outfit,sans-serif;padding-right:90px}
+.cta small{display:block;font:400 26px Inter,sans-serif;opacity:.75;margin-top:8px}
+.tiles{display:grid;gap:22px}
+.tile{border-radius:28px;padding:30px 34px}
+.tile.bad{background:var(--org2);border-left:10px solid var(--org)}
+.tile.good{background:var(--ok2);border-left:10px solid var(--ok)}
+.tile .big{font:700 104px/1 Outfit,sans-serif}
+.tile.bad .big{color:#c4520a}.tile.good .big{color:var(--ok)}
+.tile p{font-size:32px;margin-top:8px;color:var(--muted)}
+.brand .rag{font:700 16px Inter,sans-serif;font-style:normal;letter-spacing:.04em;vertical-align:8px;margin-left:10px;padding:3px 9px;border-radius:8px;border:2px solid currentColor}
+</style>
+</head>
+<body>
+
+<section class="slide sky" id="s1">
+  <div class="brand">agent<span>brain</span><i class="rag">RAG</i></div>
+  <h1>Seu agente inventa porque não conhece sua empresa.</h1>
+  <p class="lead">Fizemos um teste real: mesmo modelo, mesmo prompt. Só mudou a base de conhecimento.</p>
+  <div class="foot" style="color:var(--ink)"><span>Veja o que ele respondeu →</span></div>
+</section>
+
+<section class="slide mid" id="s2">
+  <div class="kicker">Teste real · llama3.2 local, sem edição</div>
+  <h2>"Vocês têm app para iPhone?"</h2>
+  <div class="side bad"><span class="label">SÓ COM O PROMPT · INVENTOU</span>
+    <div class="a">"Sim, temos um aplicativo para o iPhone, que pode ser baixado na App Store."</div>
+    <div class="why"><b>Não existe app.</b> E ainda disse que a empresa faz "entrega de encomendas".</div></div>
+  <div class="side good"><span class="label">COM O KPACK</span>
+    <div class="a">"Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial."</div>
+    <div class="why">Do jeito que a equipe responde no suporte.</div></div>
+</section>
+
+<section class="slide mid" id="s3">
+  <div class="kicker">Teste real · llama3.2 local, sem edição</div>
+  <h2>"Vocês têm API?"</h2>
+  <div class="side bad"><span class="label">SÓ COM O PROMPT · INVENTOU</span>
+    <div class="a">"Sim, a Encaixe tem uma API disponível para que os desenvolvedores possam integrar nossos serviços."</div>
+    <div class="why"><b>Ninguém da equipe sabia a resposta.</b> O agente inventou uma API inteira.</div></div>
+  <div class="side good"><span class="label">COM O KPACK · ENCAMINHOU</span>
+    <div class="a">"Vou confirmar essa informação com a equipe e já te retorno."</div>
+    <div class="why">O que ninguém respondeu vira encaminhamento, não chute.</div></div>
+</section>
+
+<section class="slide mid" id="s4">
+  <div class="kicker">9 perguntas reais de clientes · 2 modelos</div>
+  <h2>Sem base, ele inventa. Com base, ele sabe ou pergunta.</h2>
+  <div class="tiles">
+    <div class="tile bad"><div class="big">6 de 9</div><p>inventadas só com o prompt (app, preço, reembolso, API, Mercado Pago, nota fiscal)</p></div>
+    <div class="tile good"><div class="big">9 de 9</div><p>certas ou encaminhadas para humano com a base do agent-brain-rag</p></div>
+  </div>
+  <div class="why" style="margin-top:34px">Mesmo resultado no llama3.2 (3B) e no deepseek-r1 (14B), rodando local, temperatura 0.</div>
+</section>
+
+<section class="slide mid" id="s5">
+  <div class="kicker">De onde vem a base</div>
+  <h2>Das conversas que sua equipe já teve</h2>
+  <div class="step">WhatsApp, e-mail e Slack do suporte</div>
+<pre class="raw"><span class="pii">Carla Mendes</span>: Vocês têm app para iPhone?
+Suporte: Boa tarde, <span class="pii">Carla</span>! Não temos app nativo...
+<span class="pii">Patrícia Gomes</span> · <span class="pii">(21) 99876-5432</span></pre>
+  <div class="step">O que o agente consulta</div>
+<pre class="clean">pergunta: Vocês têm app para iPhone?
+resposta: <span class="red">Não temos app nativo. Funciona no</span>
+          <span class="red">navegador e dá para pôr na tela inicial.</span>
+fontes:   WhatsApp ×2 · revisada por você</pre>
+  <div class="why" style="margin-top:26px">Nomes, CPF e telefone saem antes de qualquer IA. Roda no seu computador.</div>
+</section>
+
+<section class="slide night" id="s6">
+  <div class="kicker" style="color:#9fb3c8">Teste no seu computador</div>
+  <h2 style="color:#e8f1f8;margin-bottom:24px">Veja seu agente parar de inventar em 2 minutos</h2>
+  <div class="shot"><img src="../img/testar.png" alt="Aba Testar do agent-brain-rag: a mesma pergunta com e sem a base"></div>
+  <div class="cta">agent-brain-rag é open source e gratuito<small>Link no primeiro comentário. Empresa e conversas fictícias; respostas reais dos modelos.</small></div>
+</section>
+
+<script>
+  document.querySelectorAll(".slide").forEach((s, i, all) => {
+    const n = document.createElement("div");
+    n.className = "n";
+    n.textContent = `${i + 1}/${all.length}`;
+    s.appendChild(n);
+  });
+</script>
+</body>
+</html>

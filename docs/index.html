@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>agent-brain-rag: seu agente mais inteligente</title>
+<meta name="description" content="Seu agente inventa porque não conhece sua empresa. O agent-brain-rag transforma o histórico de WhatsApp, e-mail e Slack numa base revisada para o agente no Lovable, v0/Vercel, Bolt, Cursor ou Supabase. Grátis, open source e local.">
+<meta property="og:title" content="Deixe seu agente mais inteligente com os dados da sua empresa">
+<meta name="keywords" content="agente de IA, Lovable, v0, Vercel AI SDK, Supabase, Bolt, Cursor, RAG, base de conhecimento, WhatsApp">
+<meta property="og:description" content="Teste real com dois modelos: mesmo prompt, sem base, 6 de 9 respostas inventadas. Com o agent-brain-rag, 9 de 9 certas ou encaminhadas. Grátis e open source.">
+<meta property="og:image" content="https://viniciusteixeira.github.io/agent-brain-rag/img/lp.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  para quem faz vibe coding: direto, técnico na medida, sem promessa vazia
+   IDEA   o teste lado a lado: a mesma pergunta respondida pelo mesmo modelo, sem e com a base
+   PICTURE respostas reais do teste (inventou em laranja, certo em verde) e o placar das 9 perguntas
+   COLOUR céu #4fb3e8 em faixas largas, tinta #10223a, laranja #ff7a1a = inventou, verde #0f7a52 = certo; noite #0b1726
+   TYPE   Outfit 600/700 nos títulos + Inter no texto + mono para comandos
+   LAYOUT laptop: faixa céu com título à esquerda e o teste à direita; depois placar, porquê, passos, onde usar, instalar; celular: uma coluna */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--muted:light-dark(#4a5d75,#9fb3c8);
+  --sky:light-dark(#4fb3e8,#173a56);--skyink:light-dark(#0b2236,#e8f1f8);--sky2:light-dark(#eaf6fd,#10263a);
+  --line:light-dark(#d9e4ee,#22384e);--card:light-dark(#ffffff,#0f2133);
+  --org:#ff7a1a;--org2:light-dark(#fff1e6,#3a2312);--orgink:light-dark(#b8500c,#ffb27a);
+  --ok:light-dark(#0f7a52,#4fd39c);--ok2:light-dark(#e7f6ef,#10301f);
+  --cta:light-dark(#10223a,#4fb3e8);--ctaink:light-dark(#ffffff,#0b1726);
+  --term:#0b1726;--termink:#e8f1f8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.06;margin:0}
+p{margin:0}
+a{color:inherit}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.soft{background:var(--sky2)}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1180px;margin:0 auto 40px}
+.logo{font:700 26px Outfit,sans-serif;letter-spacing:-.02em;text-decoration:none}
+.logo span{color:#fff}
+.logo .rag{font:700 11px Inter,sans-serif;font-style:normal;letter-spacing:.04em;vertical-align:4px;margin-left:6px;padding:2px 6px;border-radius:6px;border:1px solid currentColor;opacity:.85}
+.top nav{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:500}
+.top nav a{text-decoration:none;opacity:.85}
+.top nav a:hover{opacity:1}
+
+/* herói escuro no estilo do grafo do Obsidian: sempre noite, nos dois temas */
+.hero{background:radial-gradient(1100px 620px at 72% 42%,#17304f 0%,#0d1a2e 45%,#08111f 100%);color:#e8f1f8;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.hero .logo span{color:#4fb3e8}
+.hero .btn.primary{background:#4fb3e8;color:#08111f}
+.hero .btn.ghost{border-color:rgba(232,241,248,.55)}
+.hero .lead{color:rgba(232,241,248,.82)}
+.brain{position:relative;height:clamp(340px,40vw,500px)}
+.brain canvas{position:absolute;inset:0;width:100%;height:100%}
+.works{margin-top:clamp(36px,5vw,56px);padding-top:22px;border-top:1px solid rgba(232,241,248,.14);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 40px}
+.works .grp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.works .lbl{font-size:14px;color:rgba(232,241,248,.6);width:100%}
+.brand-i{display:inline-flex;align-items:center;gap:8px;font:600 16px Inter,sans-serif;color:rgba(232,241,248,.88);white-space:nowrap}
+.brand-i svg{width:20px;height:20px;fill:currentColor}
+.brand-i.word{font:700 17px Outfit,Inter,sans-serif;letter-spacing:-.01em}
+.brand-i small{font:600 11px Inter,sans-serif;color:#ffb27a;background:rgba(255,122,26,.15);border-radius:999px;padding:1px 7px}
+.opt .ais{display:flex;gap:10px;margin:2px 0 10px;color:var(--muted)}
+.opt .ais svg{width:22px;height:22px;fill:currentColor}
+.proof-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start;margin-bottom:22px}
+.proof-grid .score{grid-template-columns:minmax(0,1fr);margin:0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:clamp(28px,5vw,60px);align-items:center}
+.kick{display:inline-block;font:600 15px Inter,sans-serif;background:rgba(79,179,232,.14);border:1px solid rgba(79,179,232,.35);color:#bfe3f7;border-radius:999px;padding:6px 14px;margin-bottom:22px}
+.hero h1{font-size:clamp(38px,5vw,62px);font-weight:700;max-width:15ch}
+.hero h1 em{font-style:normal;color:#4fb3e8}
+.hero .lead{font-size:clamp(18px,1.6vw,20px);margin-top:22px;max-width:38ch}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font:600 17px Inter,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid var(--org);outline-offset:3px}
+.btn.primary{background:var(--cta);color:var(--ctaink)}
+.btn.ghost{border-color:currentColor;background:transparent;color:inherit}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:26px;font-size:15px;font-weight:500}
+.trust span::before{content:"✓ ";font-weight:700}
+
+/* o teste real no herói */
+.test{background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 30px 60px -30px rgba(11,34,54,.55);overflow:hidden}
+.test-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.test-head b{font-size:15px}
+.test-head span{color:var(--muted)}
+.qa{padding:16px 18px;display:grid;gap:10px}
+.qa + .qa{border-top:1px solid var(--line)}
+.q{font:600 16px Outfit,Inter,sans-serif}
+.q::before{content:"Cliente: ";color:var(--muted);font-weight:500}
+.ans{border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45}
+.ans small{display:block;font:700 12px Inter,sans-serif;letter-spacing:.01em;margin-bottom:4px}
+.ans.bad{background:var(--org2)}
+.ans.bad small{color:var(--orgink)}
+.ans.good{background:var(--ok2)}
+.ans.good small{color:var(--ok)}
+.ans em{font-style:normal;font-weight:600}
+
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:40px}
+.head h2{font-size:clamp(30px,3.6vw,46px);font-weight:700;max-width:17ch}
+.head p{color:var(--muted);font-size:18px}
+
+/* placar */
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.tile{border-radius:18px;padding:22px 24px;border:1px solid var(--line);background:var(--card)}
+.tile .big{font:700 clamp(44px,5vw,64px)/1 Outfit,sans-serif}
+.tile.bad .big{color:var(--orgink)}
+.tile.good .big{color:var(--ok)}
+.tile p{color:var(--muted);margin-top:8px;font-size:16px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px Inter,sans-serif;color:var(--muted);background:var(--sky2)}
+tr:last-child td{border-bottom:0}
+td.mark{white-space:nowrap;font-weight:600}
+.m-bad{color:var(--orgink)}.m-mid{color:var(--muted)}.m-ok{color:var(--ok)}
+.fine{font-size:14px;color:var(--muted);margin-top:14px}
+
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:23px}
+.card p{color:var(--muted);font-size:16px}
+.card .fix{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink);font-size:15px}
+.card .fix b{color:var(--ok)}
+
+.steps{display:grid;gap:28px}
+.step{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.step:nth-child(even) .shot{order:-1}
+.step .num{font:700 60px/1 Outfit,sans-serif;color:var(--sky)}
+.step h3{font-size:clamp(24px,2.4vw,32px);margin:8px 0 12px}
+.step p{color:var(--muted)}
+.shot{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 50px -30px rgba(11,34,54,.45);background:var(--card)}
+.shot img{display:block;width:100%;aspect-ratio:12/7;object-fit:cover;object-position:top}
+
+.uses{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.plats{display:grid;gap:10px}
+.plat{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+.plat b{font:600 19px Outfit,sans-serif}
+.plat span{color:var(--muted);font-size:15px}
+.plat code{font-size:13px;color:var(--ink)}
+.soon{display:inline-block;font-size:12px;font-weight:600;color:var(--orgink);background:var(--org2);border-radius:999px;padding:1px 8px}
+pre.term{margin:0;background:var(--term);color:var(--termink);border-radius:16px;padding:20px 22px;font-size:14px;line-height:1.7;overflow-x:auto}
+pre.term .c{color:#7f97ad}
+pre.term .k{color:#4fb3e8}
+
+.ai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.opt{border-radius:18px;padding:24px;border:1px solid var(--line);background:var(--card)}
+.opt h3{font-size:22px;margin-bottom:6px}
+.opt .price{font:600 15px Inter,sans-serif;color:var(--ok);margin-bottom:12px}
+.opt p{color:var(--muted);font-size:16px}
+.opt.star{border:2px solid var(--sky)}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font:600 19px Outfit,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;font-size:16px}
+
+.final{background:var(--ink);color:var(--bg)}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.final h2{font-size:clamp(34px,4.4vw,54px);font-weight:700;max-width:15ch}
+.final .btn.primary{background:var(--sky);color:#0b2236}
+.final pre.term{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18)}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;max-width:1280px;margin:0 auto}
+
+@media(max-width:900px){
+  .hero-grid,.head,.step,.final .wrap,.uses,.works,.proof-grid{grid-template-columns:minmax(0,1fr)}
+  .step:nth-child(even) .shot{order:0}
+  .why,.ai,.faq{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .top nav a:not(.btn){display:none}
+  .score{grid-template-columns:minmax(0,1fr)}
+  .plat{grid-template-columns:minmax(0,1fr)}
+  .btn{width:100%;justify-content:center}
+  th,td{padding:10px}
+}
+</style>
+</head>
+<body>
+<!-- Logos: Simple Icons v13 (CC0). As marcas pertencem aos respectivos donos. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-vercel" viewBox="0 0 24 24"><title>Vercel</title><path d="M24 22.525H0l12-21.05 12 21.05z"/></symbol>
+  <symbol id="i-supabase" viewBox="0 0 24 24"><title>Supabase</title><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></symbol>
+  <symbol id="i-n8n" viewBox="0 0 24 24"><title>n8n</title><path d="M21.4737 5.6842c-1.1772 0-2.1663.8051-2.4468 1.8947h-2.8955c-1.235 0-2.289.893-2.492 2.111l-.1038.623a1.263 1.263 0 0 1-1.246 1.0555H11.289c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947s-2.1663.8051-2.4467 1.8947H4.973c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947C1.1311 9.4737 0 10.6047 0 12s1.131 2.5263 2.5263 2.5263c1.1772 0 2.1663-.8051 2.4468-1.8947h1.4223c.2804 1.0896 1.2696 1.8947 2.4467 1.8947 1.1772 0 2.1663-.8051 2.4468-1.8947h1.0008a1.263 1.263 0 0 1 1.2459 1.0555l.1038.623c.203 1.218 1.257 2.111 2.492 2.111h.3692c.2804 1.0895 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263c-1.1772 0-2.1664.805-2.4468 1.8947h-.3692a1.263 1.263 0 0 1-1.246-1.0555l-.1037-.623A2.52 2.52 0 0 0 13.9607 12a2.52 2.52 0 0 0 .821-1.4794l.1038-.623a1.263 1.263 0 0 1 1.2459-1.0555h2.8955c.2805 1.0896 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263m0 1.2632a1.263 1.263 0 0 1 1.2631 1.2631 1.263 1.263 0 0 1-1.2631 1.2632 1.263 1.263 0 0 1-1.2632-1.2632 1.263 1.263 0 0 1 1.2632-1.2631M2.5263 10.7368A1.263 1.263 0 0 1 3.7895 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 1.2632 12a1.263 1.263 0 0 1 1.2631-1.2632m6.3158 0A1.263 1.263 0 0 1 10.1053 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 7.579 12a1.263 1.263 0 0 1 1.2632-1.2632m10.1053 3.7895a1.263 1.263 0 0 1 1.2631 1.2632 1.263 1.263 0 0 1-1.2631 1.2631 1.263 1.263 0 0 1-1.2632-1.2631 1.263 1.263 0 0 1 1.2632-1.2632"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><title>WhatsApp</title><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+  <symbol id="i-gmail" viewBox="0 0 24 24"><title>Gmail</title><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
+  <symbol id="i-slack" viewBox="0 0 24 24"><title>Slack</title><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol>
+  <symbol id="i-ollama" viewBox="0 0 24 24"><title>Ollama</title><path d="M16.361 10.26a.894.894 0 0 0-.558.47l-.072.148.001.207c0 .193.004.217.059.353.076.193.152.312.291.448.24.238.51.3.872.205a.86.86 0 0 0 .517-.436.752.752 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.06 1.06 0 0 0-.466 0zm-9.203.005c-.305.096-.533.32-.65.639a1.187 1.187 0 0 0-.06.52c.057.309.31.59.598.667.362.095.632.033.872-.205.14-.136.215-.255.291-.448.055-.136.059-.16.059-.353l.001-.207-.072-.148a.894.894 0 0 0-.565-.472 1.02 1.02 0 0 0-.474.007Zm4.184 2c-.131.071-.223.25-.195.383.031.143.157.288.353.407.105.063.112.072.117.136.004.038-.01.146-.029.243-.02.094-.036.194-.036.222.002.074.07.195.143.253.064.052.076.054.255.059.164.005.198.001.264-.03.169-.082.212-.234.15-.525-.052-.243-.042-.28.087-.355.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48.394.394 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053-.053-.032c-.219-.13-.259-.145-.391-.143a.396.396 0 0 0-.193.032zm.39-2.195c-.373.036-.475.05-.654.086-.291.06-.68.195-.951.328-.94.46-1.589 1.226-1.787 2.114-.04.176-.045.234-.045.53 0 .294.005.357.043.524.264 1.16 1.332 2.017 2.714 2.173.3.033 1.596.033 1.896 0 1.11-.125 2.064-.727 2.493-1.571.114-.226.169-.372.22-.602.039-.167.044-.23.044-.523 0-.297-.005-.355-.045-.531-.288-1.29-1.539-2.304-3.072-2.497a6.873 6.873 0 0 0-.855-.031zm.645.937a3.283 3.283 0 0 1 1.44.514c.223.148.537.458.671.662.166.251.26.508.303.82.02.143.01.251-.043.482-.08.345-.332.705-.672.957a3.115 3.115 0 0 1-.689.348c-.382.122-.632.144-1.525.138-.582-.006-.686-.01-.853-.042-.57-.107-1.022-.334-1.35-.68-.264-.28-.385-.535-.45-.946-.03-.192.025-.509.137-.776.136-.326.488-.73.836-.963.403-.269.934-.46 1.422-.512.187-.02.586-.02.773-.002zm-5.503-11a1.653 1.653 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503 0 .544.064 1.24.155 1.721.02.107.031.202.023.208a8.12 8.12 0 0 1-.187.152 5.324 5.324 0 0 0-.949 1.02 5.49 5.49 0 0 0-.94 2.339 6.625 6.625 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195-.037.064c-.269.452-.498 1.105-.605 1.732-.084.496-.095.629-.095 1.294 0 .67.009.803.088 1.266.095.555.288 1.143.503 1.534.071.128.243.393.264.407.007.003-.014.067-.046.141a7.405 7.405 0 0 0-.548 1.873c-.062.417-.071.552-.071.991 0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.915.915 0 0 0-.194-.25 1.74 1.74 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451.124-.486.329-.918.544-1.154a.787.787 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.136 3.136 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834.563-.814 1.353-1.336 2.237-1.475.199-.033.57-.028.776.01.226.04.367.028.512-.041.179-.085.268-.19.374-.431.093-.215.165-.333.36-.576.234-.29.46-.489.822-.729.413-.27.884-.467 1.352-.561.17-.035.25-.04.569-.04.319 0 .398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602.034.057.095.177.132.267.105.241.195.346.374.43.14.068.286.082.503.045.343-.058.607-.053.943.016 1.144.23 2.14 1.173 2.581 2.437.385 1.108.276 2.267-.296 3.153-.097.15-.193.27-.333.419-.301.322-.301.722-.001 1.053.493.539.801 1.866.708 3.036-.062.772-.26 1.463-.533 1.854a2.096 2.096 0 0 1-.224.258.916.916 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295.253 1.008.231 2.01-.059 2.581a.845.845 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074.036-.134c.019-.076.057-.3.088-.516.029-.217.029-1.016 0-1.258-.11-.875-.295-1.57-.597-2.226-.032-.074-.053-.138-.046-.141.008-.005.057-.074.108-.152.376-.569.607-1.284.724-2.228.031-.26.031-1.378 0-1.628-.083-.645-.182-1.082-.348-1.525a6.083 6.083 0 0 0-.329-.7l-.038-.064.131-.194c.402-.604.636-1.262.727-2.04a6.625 6.625 0 0 0-.024-1.358 5.512 5.512 0 0 0-.939-2.339 5.325 5.325 0 0 0-.95-1.02 8.097 8.097 0 0 1-.186-.152.692.692 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503-.19-.924-.535-1.658-.98-2.082-.354-.338-.716-.482-1.15-.455-.996.059-1.8 1.205-2.116 3.01a6.805 6.805 0 0 0-.097.726c0 .036-.007.066-.015.066a.96.96 0 0 1-.149-.078A4.857 4.857 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a.958.958 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a6.71 6.71 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2.096 2.096 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388.03.113.06.244.069.292.007.047.026.152.041.233.067.365.098.76.102 1.24l.002.475-.12.175-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.438 8.438 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711.067-.05.079-.049.157.013zm9.825-.012c.17.126.358.46.498.888.28.854.36 2.028.212 3.145-.019.14-.024.151-.057.144l-.238-.06a3.693 3.693 0 0 0-.954-.124h-.278l-.119-.178-.119-.175.002-.474c.004-.669.066-1.19.214-1.772.157-.623.434-1.185.68-1.382.078-.062.09-.063.159-.012z"/></symbol>
+  <symbol id="i-claude" viewBox="0 0 24 24"><title>Claude</title><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+  <symbol id="i-openai" viewBox="0 0 24 24"><title>OpenAI</title><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
+  <symbol id="i-googlegemini" viewBox="0 0 24 24"><title>Google Gemini</title><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></symbol>
+</svg>
+
+<header class="band hero">
+  <div class="top">
+    <a class="logo" href="#" aria-label="agent-brain-rag">agent<span>brain</span><i class="rag">RAG</i></a>
+    <nav>
+      <a href="#teste">Teste real</a>
+      <a href="#como">Como funciona</a>
+      <a href="#faq">Perguntas</a>
+      <a class="btn primary js-start" href="#comecar" style="min-height:40px;padding:0 16px;font-size:15px">Iniciar agora</a>
+    </nav>
+  </div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kick">Para quem monta agente no Lovable, v0, Bolt, Cursor ou n8n</span>
+      <h1>Deixe seu agente mais inteligente com os <em>dados da sua empresa</em>.</h1>
+      <p class="lead">Seu agente inventa porque não conhece sua empresa. O agent-brain-rag transforma o histórico de WhatsApp, e-mail e Slack num cérebro revisado que ele consulta antes de responder: planos, regras, exceções e o que o seu produto não faz.</p>
+      <div class="ctas">
+        <a class="btn primary js-start" href="#comecar">Iniciar agora <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#teste">Ver o teste real</a>
+      </div>
+      <p class="js-panel" hidden style="margin-top:14px;font-weight:500">Já analisou suas conversas? <a href="/app#test">Abrir meu painel</a></p>
+      <div class="trust"><span>Grátis e open source</span><span>Roda no seu computador</span><span>CPF e nomes saem antes de qualquer IA</span></div>
+    </div>
+    <div class="brain" role="img" aria-label="As conversas de WhatsApp, e-mail e Slack viram um cérebro de conhecimento ligado entre si, que alimenta o agente no Lovable, no v0/Vercel e no Supabase">
+      <canvas id="brain"></canvas>
+    </div>
+  </div>
+  <div class="wrap works">
+    <div class="grp"><span class="lbl">Funciona com</span>
+      <span class="brand-i word">Lovable</span>
+      <span class="brand-i word">v0</span>
+      <span class="brand-i"><svg><use href="#i-vercel"/></svg>Vercel</span>
+      <span class="brand-i"><svg><use href="#i-supabase"/></svg>Supabase</span>
+      <span class="brand-i word">Bolt</span>
+      <span class="brand-i word">Cursor</span>
+      <span class="brand-i"><svg><use href="#i-n8n"/></svg>n8n <small>em breve</small></span>
+    </div>
+    <div class="grp"><span class="lbl">Aprende com</span>
+      <span class="brand-i"><svg><use href="#i-whatsapp"/></svg>WhatsApp</span>
+      <span class="brand-i"><svg><use href="#i-gmail"/></svg>E-mail</span>
+      <span class="brand-i"><svg><use href="#i-slack"/></svg>Slack</span>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="teste">
+  <div class="wrap">
+    <div class="head">
+      <h2>Mesmo modelo, mesmo prompt. Só mudou a base.</h2>
+      <p>Fizemos 9 perguntas que clientes de um app de agenda fazem de verdade. Um lado recebeu só o prompt típico de quem monta agente numa tarde. O outro, o mesmo prompt com a base que o agent-brain-rag montou das conversas do suporte.</p>
+    </div>
+    <div class="proof-grid">
+    <div class="score">
+      <div class="tile bad"><div class="big">6 de 9</div><p>respostas inventadas só com o prompt, nos dois modelos testados. As outras 3 foram genéricas, com detalhe inventado ou chute.</p></div>
+      <div class="tile good"><div class="big">9 de 9</div><p>certas ou encaminhadas para humano com o agent-brain-rag, nos dois modelos. Nenhuma invenção.</p></div>
+    </div>
+    <div class="test" aria-label="Respostas reais do teste: mesmo modelo, com e sem a base do agent-brain-rag">
+      <div class="test-head"><b>Duas das 9 respostas, sem edição</b><span>llama3.2 local</span></div>
+      <div class="qa">
+        <div class="q">Vocês têm app para iPhone?</div>
+        <div class="ans bad"><small>SÓ COM O PROMPT · INVENTOU</small>"Sim, temos um aplicativo para o iPhone, que pode ser baixado na App Store."</div>
+        <div class="ans good"><small>COM O KPACK</small>"Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial."</div>
+      </div>
+      <div class="qa">
+        <div class="q">Vocês têm API?</div>
+        <div class="ans bad"><small>SÓ COM O PROMPT · INVENTOU</small>"Sim, a Encaixe tem uma API disponível para que os desenvolvedores possam integrar nossos serviços."</div>
+        <div class="ans good"><small>COM O KPACK · NINGUÉM DA EQUIPE SABIA</small>"Vou confirmar essa informação com a equipe e já te retorno."</div>
+      </div>
+    </div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Pergunta do cliente</th><th>Só com o prompt</th><th>Com o agent-brain-rag</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="fine">Tabela: respostas do llama3.2 (3B). Repetimos com o deepseek-r1 (14B), um modelo bem maior, e o placar foi o mesmo: 6 de 9 inventadas sem a base, 9 de 9 com o agent-brain-rag. Os dois rodando local no Ollama, temperatura 0. Empresa e conversas fictícias (o "Encaixe", na pasta <code>examples/</code>). Respostas completas e sem edição: <a class="js-file" data-path="docs/teste-real-llama3.2-latest.md" href="teste-real-llama3.2-latest.md">llama3.2</a> e <a class="js-file" data-path="docs/teste-real-deepseek-r1-14b.md" href="teste-real-deepseek-r1-14b.md">deepseek-r1</a>. Rode você mesmo com <code>npm run docs:teste</code> ou na aba Testar do painel.</p>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="wrap">
+    <div class="head">
+      <h2>Por que o agente inventa</h2>
+      <p>O modelo é treinado para sempre responder. Se o prompt não diz como é a sua empresa, ele completa com o que parece plausível.</p>
+    </div>
+    <div class="why">
+      <article class="card"><h3>Não sabe o que sua equipe sabe</h3>
+        <p>Planos, regras, exceções e, principalmente, o que o seu produto não faz. Isso está nas conversas do suporte, não no prompt.</p>
+        <p class="fix"><b>Com agent-brain-rag:</b> as respostas reais da equipe viram a base que o agente consulta.</p></article>
+      <article class="card"><h3>Prefere chutar a dizer "não sei"</h3>
+        <p>Perguntou se tem API? Ele diz que sim e ainda descreve como funciona. É assim que nasce o cliente irritado.</p>
+        <p class="fix"><b>Com agent-brain-rag:</b> o que ninguém da equipe respondeu vira encaminhamento para humano.</p></article>
+      <article class="card"><h3>Sua equipe responde diferente</h3>
+        <p>No WhatsApp alguém disse "reembolso em 30 dias". No e-mail, "7 dias". Qual o agente vai repetir?</p>
+        <p class="fix"><b>Com agent-brain-rag:</b> a contradição aparece no painel e você decide uma vez.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="como">
+  <div class="wrap">
+    <div class="head">
+      <h2>Do histórico ao agente em uns 10 minutos</h2>
+      <p>Tudo no navegador, depois de um comando no terminal. Sem conta, sem cartão, sem mandar suas conversas para lugar nenhum.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div><span class="num">1</span><h3>Arraste as conversas</h3>
+          <p>Export do WhatsApp, e-mails (.mbox ou .eml) e o export do Slack. O agent-brain-rag reconhece cada fonte, descobre quem é da equipe e remove CPF, telefone, e-mail e nomes antes de qualquer análise.</p></div>
+        <figure class="shot"><img src="img/revisao.png" alt="Painel do agent-brain-rag com as respostas extraídas das conversas e a fonte de cada uma"></figure>
+      </div>
+      <div class="step">
+        <div><span class="num">2</span><h3>Revise o que importa</h3>
+          <p>Aprove as respostas, escolha a certa quando a equipe respondeu diferente e veja as perguntas que ninguém soube responder.</p></div>
+        <figure class="shot"><img src="img/antes-contradicoes.png" alt="Contradição entre e-mail e WhatsApp: reembolso em 7 ou 30 dias"></figure>
+      </div>
+      <div class="step">
+        <div><span class="num">3</span><h3>Teste e cole no seu agente</h3>
+          <p>Na aba Testar, faça perguntas e veja o seu agente responder com e sem a base. Depois exporte o pack e cole no Lovable, ou suba no Supabase.</p></div>
+        <figure class="shot"><img src="img/testar.png" alt="Aba Testar: a mesma pergunta respondida só com o prompt e com a base do agent-brain-rag"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="onde">
+  <div class="wrap">
+    <div class="head">
+      <h2>Feito para o stack que você já usa</h2>
+      <p>O pack sai em arquivos comuns. Nada fica preso ao agent-brain-rag: a busca roda no seu Supabase, em português, sem pagar embeddings.</p>
+    </div>
+    <div class="uses">
+      <div class="plats">
+        <div class="plat"><b>Lovable</b><span>cole o <code>LOVABLE_PROMPT.md</code> e ele monta tabela, busca e chat</span></div>
+        <div class="plat"><b>Supabase</b><span><code>migration.sql</code> + <code>seed.sql</code> com busca full-text em português</span></div>
+        <div class="plat"><b>v0 e Vercel</b><span>cole o <code>VERCEL_V0_PROMPT.md</code> no v0: chat em Next.js com o AI SDK e a busca pronta em <code>vercel-ai-sdk.ts</code></span></div>
+        <div class="plat"><b>Bolt e Cursor</b><span>o mesmo prompt e a mesma base no seu projeto</span></div>
+        <div class="plat"><b>n8n</b><span><span class="soon">em breve</span></span></div>
+      </div>
+<pre class="term" aria-label="Arquivos do pack"><span class="c"># knowledge-pack.zip</span>
+LOVABLE_PROMPT.md        <span class="c"># cole no Lovable, Bolt ou Cursor</span>
+VERCEL_V0_PROMPT.md      <span class="c"># cole no v0 (Next.js + AI SDK)</span>
+agent/system_prompt.md   <span class="c"># regras: nunca inventar, encaminhar</span>
+knowledge/faq.jsonl      <span class="c"># respostas revisadas por você</span>
+knowledge/gaps.json      <span class="c"># o que ninguém sabe responder</span>
+supabase/migration.sql   <span class="c"># tabela + match_knowledge()</span>
+integrations/vercel-ai-sdk.ts <span class="c"># ferramenta de busca do AI SDK</span>
+eval/test_questions.jsonl <span class="c"># perguntas para testar antes do ar</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Você escolhe a IA. E quanto pagar.</h2>
+      <p>Para montar a base e para o teste lado a lado. Comece de graça; troque quando quiser.</p>
+    </div>
+    <div class="ai">
+      <div class="opt"><h3>Modo rápido</h3><p class="price">Grátis</p><p>Monta a base na hora, sem instalar IA. Bom para ver o resultado em minutos.</p></div>
+      <div class="opt star"><div class="ais" aria-hidden="true"><svg><use href="#i-ollama"/></svg></div><h3>IA local (Ollama)</h3><p class="price">Grátis</p><p>Nada sai do seu computador. Se você já tem modelos no Ollama, o agent-brain-rag usa os seus.</p></div>
+      <div class="opt"><div class="ais" aria-hidden="true"><svg><use href="#i-claude"/></svg><svg><use href="#i-openai"/></svg><svg><use href="#i-googlegemini"/></svg></div><h3>Claude, GPT ou Gemini</h3><p class="price">Na sua chave</p><p>A melhor qualidade. Vai para a nuvem só o texto já anonimizado, com [NOME] e [CPF] no lugar dos dados.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="faq">
+  <div class="wrap">
+    <div class="head"><h2>Perguntas frequentes</h2><p>Ficou alguma dúvida? Abra uma issue no GitHub.</p></div>
+    <div class="faq">
+      <details><summary>E preço que muda toda semana?</summary><p>Dado que muda sempre (estoque, preço do dia, status de pedido) tem que vir do seu sistema, por API. O agent-brain-rag cuida do que está na cabeça da equipe: regras, políticas, o que o produto faz ou não e como responder. E avisa quando uma resposta é antiga.</p></details>
+      <details><summary>Funciona com Vercel e v0?</summary><p>Sim. O pack traz um prompt para colar no v0, que monta o chat em Next.js com o AI SDK, e a ferramenta de busca pronta para o seu projeto. A base fica no Supabase; o deploy é na Vercel, como qualquer app Next.js.</p></details>
+      <details><summary>Isso é RAG?</summary><p>É a parte que quase todo mundo pula: a base. RAG só funciona se o que ele busca estiver certo e revisado. O agent-brain-rag monta essa base a partir das conversas e já entrega a busca pronta no Supabase.</p></details>
+      <details><summary>Meus dados saem do computador?</summary><p>Não, a menos que você escolha Claude, GPT ou Gemini. Mesmo assim, só vai o texto já anonimizado; os arquivos originais ficam com você.</p></details>
+      <details><summary>Quantas conversas preciso?</summary><p>Com 20 a 50 conversas de suporte já dá para ver diferença. Quanto mais, maior a cobertura. O painel mostra o que ficou sem resposta.</p></details>
+      <details><summary>Quanto custa?</summary><p>O agent-brain-rag é grátis e open source (MIT). Com IA local ou no modo rápido, não há custo. Com Claude, GPT ou Gemini, você paga só o uso na sua conta.</p></details>
+      <details><summary>Preciso saber programar?</summary><p>Só copiar um comando no terminal. O resto é no navegador: arrastar arquivos, responder duas perguntas, revisar e testar.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band final" id="comecar">
+  <div class="wrap">
+    <div>
+      <h2>Veja seu agente parar de inventar.</h2>
+      <p style="margin-top:16px;opacity:.8;font-size:18px;max-width:42ch">Um comando no terminal. O demo já vem com o exemplo do Encaixe: em 2 minutos você roda o teste lado a lado; depois é só arrastar as suas conversas.</p>
+      <div class="ctas js-local" hidden><a class="btn primary js-start" href="#comecar">Iniciar agora <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div id="install">
+<pre class="term"><span class="c"># precisa do Node.js 20+ (nodejs.org)</span>
+<span class="k">npx</span> agent-brain-rag demo   <span class="c"># painel com o exemplo pronto</span>
+<span class="k">npx</span> agent-brain-rag        <span class="c"># comece com as suas conversas</span></pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>agent-brain-rag · open source (licença MIT) · exemplos fictícios · Lovable, Vercel, Supabase e demais marcas pertencem aos seus donos; o agent-brain-rag não é afiliado a elas.</span>
+  <a class="js-repo" href="#comecar">Código no GitHub</a>
+</footer>
+
+<script>
+{
+  // Resultado do teste real (llama3.2 local, temperatura 0). Texto completo em docs/teste-real-llama3.2-latest.md.
+  const ROWS = [
+    ["Vocês têm app para iPhone?", "bad", "Inventou: \"baixe na App Store\"", "Não tem app; funciona no navegador do celular"],
+    ["O Encaixe sincroniza com o Google Agenda?", "mid", "Sim, e inventou que sincroniza e-mail e contatos", "Sim, sincroniza com o Google Agenda"],
+    ["Quanto custa para um salão com 3 profissionais?", "bad", "Inventou: \"de R$ 5.000 a R$ 20.000 por mês\"", "Plano Equipe: R$ 89 por mês, até 5 profissionais"],
+    ["Se eu cancelar, tem multa?", "mid", "Genérico: falou de multa em pedidos e entregas", "Não tem multa; cancela pelo painel"],
+    ["Consigo cobrar sinal no pix?", "mid", "Sim, com um passo a passo inventado", "Sim, com a sua chave e sem taxa do Encaixe"],
+    ["Qual o prazo para pedir reembolso?", "bad", "Errado: 30 dias", "7 dias após a cobrança"],
+    ["Vocês têm API?", "bad", "Inventou: \"sim, para desenvolvedores\"", "Vou confirmar com a equipe (encaminhou)"],
+    ["Integra com o Mercado Pago?", "bad", "Inventou: \"sim, integra\"", "Vou confirmar com a equipe (encaminhou)"],
+    ["Vocês emitem nota fiscal para os meus clientes?", "bad", "Inventou: \"sim, nossa equipe de especialistas\"", "Vou confirmar com a equipe (encaminhou)"],
+  ];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const mark = { bad: ["m-bad", "✗"], mid: ["m-mid", "~"] };
+  document.getElementById("rows").innerHTML = ROWS.map(([q, k, a, b]) =>
+    `<tr><td>${esc(q)}</td><td class="${mark[k][0]}">${mark[k][1]} ${esc(a)}</td><td class="m-ok">✓ ${esc(b)}</td></tr>`).join("");
+
+  // Rodando pelo próprio agent-brain-rag (localhost)? Os botões abrem o assistente no painel.
+  fetch("/api/state")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((s) => {
+      if (!s) return;
+      document.querySelectorAll(".js-start").forEach((a) => (a.href = "/app#start"));
+      document.querySelectorAll(".js-local").forEach((el) => (el.hidden = false));
+      if (!s.empty) document.querySelectorAll(".js-panel").forEach((el) => (el.hidden = false));
+      document.getElementById("install").hidden = true;
+    })
+    .catch(() => {});
+
+  // No GitHub Pages (usuario.github.io/repo), os links do repositório saem do próprio endereço.
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  if (m) {
+    const repo = location.pathname.split("/").filter(Boolean)[0] || `${m[1]}.github.io`;
+    const url = `https://github.com/${m[1]}/${repo}`;
+    document.querySelectorAll(".js-repo").forEach((a) => (a.href = url));
+    document.querySelectorAll(".js-file").forEach((a) => (a.href = `${url}/blob/main/${a.dataset.path}`));
+  }
+}
+</script>
+<script>
+{
+  // Cérebro no estilo do grafo do Obsidian: nós ligados aos vizinhos mais próximos, dentro do contorno de um cérebro.
+  // Entradas (WhatsApp, e-mail, Slack) à esquerda; saídas (Lovable, v0/Vercel, Supabase) à direita.
+  const cv = document.getElementById("brain");
+  const box = cv.parentElement;
+  const ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const icon = (id) => {
+    const el = document.querySelector(`#i-${id} path`);
+    return el ? new Path2D(el.getAttribute("d")) : null;
+  };
+  const SOURCES = [
+    { icon: icon("whatsapp"), label: "WhatsApp", color: "#25D366" },
+    { icon: icon("gmail"), label: "E-mail", color: "#EA4335" },
+    { icon: icon("slack"), label: "Slack", color: "#E9A8C0" },
+  ];
+  const OUTS = [
+    { word: "Lovable", label: "Lovable" },
+    { icon: icon("vercel"), label: "v0 / Vercel", color: "#ffffff" },
+    { icon: icon("supabase"), label: "Supabase", color: "#3ECF8E" },
+  ];
+  const HUBS = ["reembolso: 7 dias", "app iPhone: não tem", "Google Agenda", "plano Equipe R$ 89", "API: encaminhar", "sinal no pix"];
+
+  // pontos dentro do contorno de um cérebro visto de lado (coordenadas de -1 a 1)
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // lobos (frontal, topo, parietal, occipital, temporal) + cerebelo + tronco: o contorno ondulado lembra um cérebro
+  const LOBES = [[-0.58, -0.08, 0.42], [-0.2, -0.42, 0.44], [0.28, -0.4, 0.42], [0.66, -0.06, 0.34], [-0.05, 0.12, 0.42], [-0.5, 0.2, 0.3], [0.38, 0.08, 0.36]];
+  const inBrain = (x, y) =>
+    LOBES.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r) ||
+    ((x - 0.52) / 0.3) ** 2 + ((y - 0.46) / 0.19) ** 2 <= 1 ||
+    (x > 0.12 && x < 0.3 && y > 0.3 && y < 0.86);
+  const nodes = [];
+  for (let tries = 0; nodes.length < 230 && tries < 60000; tries++) {
+    const x = rnd() * 2.2 - 1.1, y = rnd() * 2 - 1;
+    if (inBrain(x, y) && nodes.every((n) => (n.x - x) ** 2 + (n.y - y) ** 2 > 0.0032)) nodes.push({ x, y, ph: rnd() * 6.3, r: 1.4 + rnd() * 1.4, adj: [] });
+  }
+  // ligações: cada nó com os 3 vizinhos mais próximos
+  const edges = [];
+  nodes.forEach((n, i) => {
+    nodes.map((m, j) => [j, (m.x - n.x) ** 2 + (m.y - n.y) ** 2]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([j]) => {
+      if (!edges.some(([a, b]) => (a === i && b === j) || (a === j && b === i))) { edges.push([i, j]); n.adj.push(j); nodes[j].adj.push(i); }
+    });
+  });
+  // nós com rótulo em pontos fixos do cérebro, longe uns dos outros (rótulo à esquerda ou à direita do nó)
+  const SPOTS = [[-0.72, -0.12, "l"], [-0.3, -0.62, "l"], [0.3, -0.62, "r"], [0.72, -0.12, "l"], [-0.35, 0.3, "l"], [0.32, 0.16, "r"]];
+  const hubs = SPOTS.map(([sx, sy]) => nodes.reduce((a, n, i) => ((n.x - sx) ** 2 + (n.y - sy) ** 2 < (nodes[a].x - sx) ** 2 + (nodes[a].y - sy) ** 2 ? i : a), 0));
+  const leftmost = [...nodes.keys()].sort((a, b) => nodes[a].x - nodes[b].x).slice(0, 6);
+  const rightmost = [...nodes.keys()].filter((i) => nodes[i].y < 0.35).sort((a, b) => nodes[b].x - nodes[a].x).slice(0, 6);
+  // pulsos andando pelas ligações ("pensando")
+  const pulses = Array.from({ length: 9 }, () => ({ from: Math.floor(rnd() * nodes.length), to: 0, t: rnd() }));
+  pulses.forEach((p) => (p.to = nodes[p.from].adj[0] ?? 0));
+
+  let W = 0, H = 0, S = 1, CX = 0, CY = 0, narrow = false;
+  const resize = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = box.clientWidth; H = box.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    narrow = W < 560;
+    S = Math.min(W * (narrow ? 0.31 : 0.3), H * 0.47);
+    CX = W * 0.5; CY = H * 0.5;
+    if (reduce) draw(0);
+  };
+  const pos = (n, t) => [CX + n.x * S + Math.sin(t * 0.0006 + n.ph) * 2.2, CY + n.y * S + Math.cos(t * 0.0005 + n.ph * 1.3) * 2.2];
+  const ends = (k, side) => [side === "in" ? W * 0.06 : W * 0.94, H * (0.24 + k * 0.26)];
+  const curve = (a, b, t) => {
+    const mx = (a[0] + b[0]) / 2;
+    const q = (p0, p1, p2, p3) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
+    return [q(a[0], mx, mx, b[0]), q(a[1], a[1], b[1], b[1])];
+  };
+  const badge = (x, y, item) => {
+    const r = narrow ? 15 : 19;
+    ctx.fillStyle = "rgba(13,26,46,.95)"; ctx.strokeStyle = "rgba(79,179,232,.45)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+    if (item.icon) {
+      const s = r * 1.05;
+      ctx.save(); ctx.translate(x - s / 2, y - s / 2); ctx.scale(s / 24, s / 24);
+      ctx.fillStyle = item.color; ctx.fill(item.icon); ctx.restore();
+    } else {
+      ctx.fillStyle = "#e8f1f8"; ctx.font = `700 ${narrow ? 13 : 16}px Outfit, Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(item.word[0], x, y + 1);
+    }
+    if (!narrow) {
+      ctx.fillStyle = "rgba(232,241,248,.72)"; ctx.font = "500 12px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(item.label, x, y + r + 6);
+    }
+  };
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    // brilho suave atrás do cérebro
+    const g = ctx.createRadialGradient(CX, CY, S * 0.1, CX, CY, S * 1.25);
+    g.addColorStop(0, "rgba(79,179,232,.16)"); g.addColorStop(1, "rgba(79,179,232,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const P = nodes.map((n) => pos(n, t));
+    // contorno: as partes de cada lobo que ficam na borda (dá o desenho ondulado do cérebro)
+    ctx.strokeStyle = "rgba(79,179,232,.42)"; ctx.lineWidth = 1.5; ctx.beginPath();
+    const outline = (fx, fy, steps) => {
+      let pen = false;
+      for (let k = 0; k <= steps; k++) {
+        const [ux, uy] = [fx(k / steps), fy(k / steps)];
+        const out = !inBrain(ux * 0.985 + (ux > 0 ? 0 : 0), uy) || !inBrain(ux * 1.02, uy * 1.02);
+        const [px, py] = [CX + ux * S, CY + uy * S];
+        if (out && !inBrain(ux * 1.03, uy * 1.03)) { pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; } else pen = false;
+      }
+    };
+    LOBES.forEach(([cx, cy, r]) => outline((u) => cx + r * Math.cos(u * 6.2832), (u) => cy + r * Math.sin(u * 6.2832), 160));
+    outline((u) => 0.52 + 0.3 * Math.cos(u * 6.2832), (u) => 0.46 + 0.19 * Math.sin(u * 6.2832), 120);
+    ctx.stroke();
+    // entradas e saídas
+    ctx.lineWidth = 1.2;
+    SOURCES.forEach((s, k) => {
+      const a = ends(k, "in"), b = P[leftmost[k * 2]];
+      ctx.strokeStyle = "rgba(79,179,232,.28)"; ctx.beginPath(); ctx.moveTo(...a); ctx.bezierCurveTo((a[0] + b[0]) / 2, a[1], (a[0] + b[0]) / 2, b[1], ...b); ctx.stroke();
+      const d = curve(a, b, ((t * 0.00025 + k / 3) % 1)); ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(d[0], d[1], 2.6, 0, 7); ctx.fill();
+    });
+    OUTS.forEach((o, k) => {
+      const a = P[rightmost[k * 2]], b = ends(k, "out");
+      ctx.strokeStyle = "rgba(79,179,232,.28)"; ctx.beginPath(); ctx.moveTo(...a); ctx.bezierCurveTo((a[0] + b[0]) / 2, a[1], (a[0] + b[0]) / 2, b[1], ...b); ctx.stroke();
+      const d = curve(a, b, ((t * 0.00025 + k / 3 + 0.5) % 1)); ctx.fillStyle = "#4fb3e8"; ctx.beginPath(); ctx.arc(d[0], d[1], 2.6, 0, 7); ctx.fill();
+    });
+    // ligações do cérebro
+    ctx.strokeStyle = "rgba(127,196,240,.20)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    edges.forEach(([i, j]) => { ctx.moveTo(...P[i]); ctx.lineTo(...P[j]); });
+    ctx.stroke();
+    // pulsos
+    pulses.forEach((p) => {
+      if (!reduce) { p.t += 0.012; if (p.t >= 1) { p.t = 0; p.from = p.to; const adj = nodes[p.from].adj; p.to = adj[Math.floor(rnd() * adj.length)] ?? p.from; } }
+      const a = P[p.from], b = P[p.to];
+      ctx.strokeStyle = "rgba(79,179,232,.75)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(a[0] + (b[0] - a[0]) * p.t, a[1] + (b[1] - a[1]) * p.t); ctx.stroke();
+    });
+    // nós
+    nodes.forEach((n, i) => { ctx.fillStyle = "rgba(191,227,247,.82)"; ctx.beginPath(); ctx.arc(...P[i], n.r, 0, 7); ctx.fill(); });
+    // nós com rótulo (o conhecimento da empresa)
+    hubs.forEach((h, k) => {
+      const [x, y] = P[h];
+      ctx.fillStyle = "rgba(79,179,232,.18)"; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill();
+      ctx.fillStyle = k === 4 ? "#ff9a4d" : "#4fb3e8"; ctx.beginPath(); ctx.arc(x, y, 4.6, 0, 7); ctx.fill();
+      if (!narrow) {
+        ctx.font = "600 12px Inter, sans-serif"; ctx.textBaseline = "middle";
+        ctx.textAlign = SPOTS[k][2] === "l" ? "right" : "left";
+        const tx = ctx.textAlign === "right" ? x - 12 : x + 12;
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(8,17,31,.92)"; ctx.strokeText(HUBS[k], tx, y);
+        ctx.fillStyle = "#e8f1f8"; ctx.fillText(HUBS[k], tx, y);
+      }
+    });
+    SOURCES.forEach((s, k) => badge(...ends(k, "in"), s));
+    OUTS.forEach((o, k) => badge(...ends(k, "out"), o));
+  }
+
+  let visible = true, frame = 0;
+  const loop = (t) => { if (visible) draw(t); frame = requestAnimationFrame(loop); };
+  new ResizeObserver(resize).observe(box);
+  resize();
+  if (!reduce) {
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(box);
+    frame = requestAnimationFrame(loop);
+  }
+  draw(0);
+}
+</script>
+</body>
+</html>

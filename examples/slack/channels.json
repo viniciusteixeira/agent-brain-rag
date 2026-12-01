@@ -1,0 +1,28 @@
+[
+  {
+    "id": "C01CLIENTES",
+    "name": "clientes-rede",
+    "created": 1760000000,
+    "members": [
+      "U01LIA",
+      "U02CAIO",
+      "U03RENATA",
+      "U04TIAGO"
+    ],
+    "purpose": {
+      "value": "Canal compartilhado com a rede de salões"
+    }
+  },
+  {
+    "id": "C02INTERNO",
+    "name": "suporte-interno",
+    "created": 1760000000,
+    "members": [
+      "U01LIA",
+      "U02CAIO"
+    ],
+    "purpose": {
+      "value": "Canal interno do time"
+    }
+  }
+]

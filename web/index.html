@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>agent-brain-rag: painel do seu agente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f8fc; --card: #fff; --ink: #10223a; --muted: #4a5d75; --line: #d9e4ee;
+    --accent: #0f6aa8; --accent-soft: #e6f4fc; --ok: #0f7a52; --ok-soft: #e7f6ef; --sky: #4fb3e8;
+    --warn: #d97706; --warn-soft: #fffbeb; --bad: #dc2626; --bad-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  h1, h2, h3 { font-family: Outfit, Inter, sans-serif; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 28px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 5; }
+  .logo { font: 700 22px Outfit, Inter, sans-serif; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--sky); }
+  .logo .rag { font: 700 10px Inter, sans-serif; font-style: normal; letter-spacing: .04em; vertical-align: 3px; margin-left: 5px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); }
+  .biz { color: var(--muted); }
+  nav { display: flex; gap: 4px; margin-left: auto; }
+  nav button { border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font: inherit; color: var(--muted); cursor: pointer; }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav .count { font-size: 11px; background: var(--line); color: var(--ink); border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
+  nav .count.alert { background: var(--bad); color: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.02em; line-height: 1.15; }
+  h3 { font-size: 14px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .grid { display: grid; gap: 16px; }
+  .hero { grid-template-columns: 280px 1fr; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .ring { display: grid; place-items: center; text-align: center; }
+  .ring svg { width: 170px; height: 170px; }
+  .ring .label { color: var(--muted); margin-top: 6px; }
+  .bar-row { margin-bottom: 14px; }
+  .bar-row .top { display: flex; justify-content: space-between; font-weight: 600; }
+  .bar-row .hint { color: var(--muted); font-size: 12px; }
+  .bar { height: 8px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 6px 0 2px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 6px; }
+  .kpi { padding: 16px; }
+  .kpi .n { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
+  .kpi .t { color: var(--muted); }
+  .tech { grid-template-columns: repeat(3, 1fr); }
+  .tech .card { padding: 16px; }
+  .tech b { display: block; margin-bottom: 4px; }
+  .tech p { margin: 0; color: var(--muted); font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--line); color: var(--ink); }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .tag.acc { background: var(--accent-soft); color: var(--accent); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  input, select, textarea { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  textarea { width: 100%; resize: vertical; min-height: 64px; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 8px; font: inherit; cursor: pointer; }
+  .btn:hover { border-color: #c7cad1; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.ok { color: var(--ok); } .btn.bad { color: var(--bad); }
+  .item { margin-bottom: 12px; }
+  .item.approved, .item.edited { border-left: 4px solid var(--ok); }
+  .item.rejected { opacity: .55; border-left: 4px solid var(--bad); }
+  .q { font-weight: 600; font-size: 15px; }
+  .a { margin: 6px 0 10px; white-space: pre-wrap; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12px; }
+  .actions { display: flex; gap: 6px; margin-left: auto; }
+  .vars { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .opt { display: flex; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+  .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .empty { text-align: center; color: var(--muted); padding: 40px; }
+  .toplist div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .toplist div:last-child { border: 0; }
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(640px, 92vw); max-height: 80vh; }
+  dialog::backdrop { background: rgba(20,22,26,.4); }
+  .chat { padding: 20px; overflow: auto; max-height: 70vh; }
+  .msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; white-space: pre-wrap; }
+  .msg.customer { background: var(--line); }
+  .msg.agent { background: var(--accent-soft); margin-left: auto; }
+  .msg small { display: block; color: var(--muted); font-size: 11px; }
+  .src { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .src::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--src); }
+  .src.whatsapp { --src: #16a34a; } .src.email { --src: #2563eb; } .src.slack { --src: #9333ea; } .src.doc { --src: #6b7280; } /* = SRC_COLOR */
+  .src b { font-weight: 700; color: var(--muted); }
+  .sources table { width: 100%; border-collapse: collapse; }
+  .sources th { text-align: right; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .sources th:first-child, .sources td:first-child { text-align: left; }
+  .sources td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .sources tr:last-child td { border-bottom: 0; font-weight: 700; }
+  .share { display: flex; height: 8px; border-radius: 6px; overflow: hidden; margin: 4px 0 14px; background: var(--line); }
+  .stepcard { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .stepn { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; }
+  .stepcard.off .stepn { background: var(--line); color: var(--muted); }
+  .drop { border: 2px dashed #c7cad1; border-radius: 14px; padding: 28px 20px; text-align: center; display: grid; gap: 6px; justify-items: center; transition: background .15s, border-color .15s; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop b { font-size: 16px; }
+  .drop span { color: var(--muted); }
+  .drop .btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .drop label.btn { display: inline-block; }
+  .files { margin-top: 14px; }
+  .filerow { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .filerow:last-child { border: 0; }
+  .filerow .fname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .filerow small { color: var(--muted); }
+  .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px 8px; border-radius: 6px; }
+  .x:hover { background: var(--bad-soft); color: var(--bad); }
+  details.guide { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: 8px; }
+  details.guide summary { cursor: pointer; font-weight: 600; }
+  details.guide ol { margin: 8px 0 4px; padding-left: 20px; }
+  details.guide p { margin: 6px 0; color: var(--muted); }
+  .field { display: grid; gap: 6px; margin: 14px 0; }
+  .field > span:not(.note), .field > label > span { font-weight: 600; }
+  .field input[type=text] { max-width: 420px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; cursor: pointer; background: #fff; }
+  .chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .chip small { color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); }
+  .notice { padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); color: #92400e; margin: 10px 0; }
+  .notice.bad { background: var(--bad-soft); color: var(--bad); }
+  .engines { display: grid; gap: 8px; margin: 10px 0 14px; }
+  .engine { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .engine:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .engine input { margin-top: 4px; }
+  .engine b { font-weight: 600; }
+  .engine small { grid-column: 2; color: var(--muted); }
+  .engine.disabled { opacity: .55; cursor: not-allowed; }
+  .cloudbox { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: -4px 0 14px; display: grid; gap: 10px; }
+  .cloudbox .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .cloudbox input[type=password] { flex: 1; min-width: 220px; }
+  .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .vs .side { border-radius: 14px; padding: 16px 18px; border: 1px solid var(--line); background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .vs .side.bad { border-top: 4px solid #ff7a1a; }
+  .vs .side.good { border-top: 4px solid var(--ok); }
+  .vs .side h4 { margin: 0; font: 600 14px Inter, sans-serif; }
+  .vs .side.bad h4 { color: #b8500c; }
+  .vs .side.good h4 { color: var(--ok); }
+  .vs .ans { white-space: pre-wrap; font-size: 15px; }
+  .vs .meta2 { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: auto; }
+  .testq { font: 600 16px Outfit, Inter, sans-serif; margin: 18px 0 0; }
+  .chips.sug .chip { cursor: pointer; }
+  .askrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .askrow input { flex: 1; min-width: 240px; font-size: 15px; padding: 10px 12px; }
+  @media (max-width: 760px) { .vs { grid-template-columns: minmax(0, 1fr); } }
+  .ai { border-color: #b9dcf2; background: linear-gradient(180deg, var(--accent-soft), #fff 60%); margin-top: 16px; }
+  .ai ol { margin: 8px 0; padding-left: 20px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .check:last-child { border: 0; }
+  @media (max-width: 800px) { .hero, .kpis, .tech { grid-template-columns: 1fr; } nav { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/" title="Voltar para a apresentação" aria-label="agent-brain-rag">agent<span>brain</span><i class="rag">RAG</i></a>
+  <div class="biz" id="biz"></div>
+  <nav id="nav"></nav>
+</header>
+<main id="view"></main>
+<dialog id="dlg"><div class="chat" id="chat"></div><div style="padding:0 20px 16px;text-align:right"><button class="btn" onclick="dlg.close()">Fechar</button></div></dialog>
+
+<script>
+let S = null;
+const TABS = ["overview", "test", "review", "conflicts", "gaps", "export", "start"];
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+let filter = { status: "pending", cat: "", q: "", src: "" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pct = (v) => Math.round(v * 100) + "%";
+const date = (iso) => new Date(iso).toLocaleDateString("pt-BR");
+const CAPTURA = new URLSearchParams(location.search).has("captura");
+const SRC = { whatsapp: "WhatsApp", email: "E-mail", slack: "Slack", doc: "Documento" };
+const SRC_COLOR = { whatsapp: "#16a34a", email: "#2563eb", slack: "#9333ea", doc: "#6b7280" };
+const srcTag = (ch, n) => `<span class="src ${esc(ch)}">${SRC[ch] ?? esc(ch)}${n > 1 ? ` <b>${n}x</b>` : ""}</span>`;
+const srcTags = (counts) => Object.entries(counts ?? {}).sort((a, b) => b[1] - a[1]).map(([ch, n]) => srcTag(ch, n)).join("");
+const CAT = { preco: "Preço", entrega: "Entrega", pagamento: "Pagamento", troca_devolucao: "Troca e devolução", produto: "Produto", horario: "Horário", agendamento: "Agendamento", documentos: "Documentos", suporte: "Suporte", outros: "Outros" };
+
+async function api(path, data) {
+  const res = await fetch(path, data ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) } : {});
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error);
+  return json;
+}
+async function load() {
+  S = await api("/api/state");
+  if (S.empty) tab = "start";
+  if (tab === "start") await loadFiles();
+  render();
+  checkAi();
+}
+async function mutate(path, data) { S = await api(path, data); render(); }
+
+function render() {
+  if (S.empty) {
+    $("#biz").textContent = "";
+    $("#nav").innerHTML = "";
+    $("#view").innerHTML = start();
+    return;
+  }
+  $("#biz").textContent = S.business;
+  const open = S.conflicts.filter((c) => !c.resolved).length;
+  const pending = S.items.filter((i) => i.status === "pending").length;
+  const tabs = [
+    ["overview", "Visão geral"],
+    ["test", "Testar"],
+    ["review", "Revisão", pending],
+    ["conflicts", "Contradições", open, open > 0],
+    ["gaps", "Lacunas", S.gaps.length],
+    ["export", "Exportar"],
+    ["start", "Arquivos"],
+  ];
+  $("#nav").innerHTML = tabs.map(([id, label, n, alert]) =>
+    `<button class="${tab === id ? "active" : ""}" onclick="tab='${id}';history.replaceState(null,'','#${id}');render()">${label}${n !== undefined ? `<span class="count ${alert ? "alert" : ""}">${n}</span>` : ""}</button>`).join("");
+  if (tab === "start" && !W.loaded) loadFiles().then(render);
+  if (tab === "test" && !T.loaded) loadTest();
+  $("#view").innerHTML = ({ overview, review, conflicts, gaps, exportView, start, test: testView })[tab === "export" ? "exportView" : tab]();
+}
+
+function ring(score) {
+  const r = 70, c = 2 * Math.PI * r, color = score >= 75 ? "var(--ok)" : score >= 45 ? "var(--warn)" : "var(--bad)";
+  return `<svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/>
+    <circle cx="85" cy="85" r="${r}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}" transform="rotate(-90 85 85)"/>
+    <text x="85" y="92" text-anchor="middle" font-size="40" font-weight="700" fill="var(--ink)">${score}</text></svg>`;
+}
+
+function overview() {
+  const r = S.readiness, st = S.stats;
+  const protectedN = Object.values(st.redactions).reduce((a, b) => a + b, 0);
+  const verdict = r.score >= 75 ? "Seu agente está pronto para atender com segurança." :
+    r.score >= 45 ? "Bom começo. Resolva as contradições e revise as respostas para chegar lá." :
+    "Seu agente ainda tende a inventar. Siga os próximos passos abaixo.";
+  const top = [...S.items].sort((a, b) => b.occurrences - a.occurrences).slice(0, 6);
+  return `
+  <h2>Como está o seu agente</h2><p class="sub">${esc(verdict)}</p>
+  <div class="grid hero">
+    <div class="card ring">${ring(r.score)}<div class="label"><b>Nota do agente</b> (0 a 100)</div>
+      <div class="hint" style="margin-top:6px;max-width:230px">Quanto ele está pronto para responder sem errar: 60 pontos por ter resposta para as dúvidas, 20 por não ter contradição e 20 pelo que você já revisou.</div></div>
+    <div class="card">
+      ${bar("Cobertura", r.coverage, "Das dúvidas reais dos seus clientes, quantas têm resposta oficial.")}
+      ${bar("Consistência", Math.max(0, r.consistency), r.openConflicts ? `${r.openConflicts} contradiç${r.openConflicts === 1 ? "ão" : "ões"} em aberto: o agente pode dar respostas diferentes.` : "Nenhuma contradição em aberto.")}
+      ${bar("Revisão humana", r.reviewed, "Quanto da base você já conferiu e aprovou.")}
+    </div>
+  </div>
+  ${S.provider === "heuristic" && !CAPTURA ? aiCard() : ""}
+  <div class="grid kpis" style="margin-top:16px">
+    ${kpi(st.messages.toLocaleString("pt-BR"), "mensagens analisadas")}
+    ${kpi(st.sessions, "atendimentos identificados")}
+    ${kpi(S.items.length, "respostas oficiais extraídas")}
+    ${kpi(S.conflicts.length, "contradições encontradas")}
+    ${kpi(S.gaps.length, "perguntas sem resposta")}
+    ${kpi(protectedN, "dados pessoais protegidos")}
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+    <div class="card"><h3>O que seus clientes mais perguntam</h3><div class="toplist">
+      ${top.map((i) => `<div><span>${esc(i.question)}</span><b>${i.occurrences}x</b></div>`).join("") || '<p class="sub">Nada ainda.</p>'}
+    </div></div>
+    <div class="card"><h3>Próximos passos</h3>
+      ${step(true, "Testar: ver o seu agente responder com e sem a base", "test")}
+      ${step(r.openConflicts > 0, `Resolver ${r.openConflicts} contradição(ões)`, "conflicts")}
+      ${step(S.items.some((i) => i.status === "pending"), "Revisar as respostas extraídas", "review")}
+      ${step(S.gaps.length > 0, `Definir resposta para ${S.gaps.length} lacuna(s) — ou deixar o agente encaminhar`, "gaps")}
+      ${step(true, "Gerar o pack e colar no Lovable / Cursor", "export")}
+    </div>
+  </div>
+  ${sourcesCard()}
+  <h2 style="margin-top:28px">O que fizemos pelo seu agente</h2>
+  <p class="sub">As técnicas que empresas grandes usam — aplicadas automaticamente, explicadas sem jargão.</p>
+  <div class="grid tech">
+    ${tech("RAG — busca antes de responder", "Em vez de responder \"de memória\", o agente consulta a base oficial antes de cada resposta.")}
+    ${tech("Curadoria de conhecimento", `De ${st.messages} mensagens, ficou só o que é útil. ${st.socialDropped} mensagens de \"oi\", \"obrigado\" e emojis foram descartadas.`)}
+    ${tech("Variações de pergunta", "Guardamos os vários jeitos que seus clientes perguntam a mesma coisa, para a busca sempre achar.")}
+    ${tech("Detecção de contradição", "Achamos respostas diferentes para a mesma pergunta — a causa nº 1 de agente \"maluco\".")}
+    ${tech("Guardrails", "Regras que proíbem o agente de inventar preço, prazo, condição ou orientação.")}
+    ${tech("Mapa de lacunas", "O que ninguém sabe responder vira encaminhamento para humano, não chute.")}
+    ${tech("Few-shot de tom de voz", "Exemplos reais da sua equipe para o agente falar como vocês falam.")}
+    ${tech("Avaliação automática", "Perguntas reais de clientes para testar se o agente acerta antes de ir ao ar.")}
+    ${tech("Privacidade (LGPD)", `${protectedN} dados pessoais removidos antes de qualquer processamento. Nada saiu da sua máquina.`)}
+  </div>`;
+}
+function sourcesCard() {
+  const rows = [...(S.bySource ?? [])].sort((a, b) => b.messages - a.messages);
+  if (!rows.length) return "";
+  const total = rows.reduce((t, r) => ({ files: t.files + r.files, conversations: t.conversations + r.conversations, messages: t.messages + r.messages, sessions: t.sessions + r.sessions }), { files: 0, conversations: 0, messages: 0, sessions: 0 });
+  const n = (v) => v.toLocaleString("pt-BR");
+  return `<div class="card sources" style="margin-top:16px"><h3>De onde veio o conhecimento</h3>
+    <div class="share">${rows.map((r) => `<div style="flex:${r.messages};background:${SRC_COLOR[r.channel] ?? "#6b7280"}" title="${SRC[r.channel]}: ${r.messages} mensagens"></div>`).join("")}</div>
+    <table><thead><tr><th>Fonte</th><th>Arquivos</th><th>Conversas</th><th>Mensagens</th><th>Atendimentos</th><th>Respostas</th><th>Contradições</th><th>Lacunas</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${srcTag(r.channel)}</td><td>${n(r.files)}</td><td>${n(r.conversations)}</td><td>${n(r.messages)}</td><td>${n(r.sessions)}</td><td>${n(r.items)}</td><td>${n(r.conflicts)}</td><td>${n(r.gaps)}</td></tr>`).join("")}
+    <tr><td>Total</td><td>${n(total.files)}</td><td>${n(total.conversations)}</td><td>${n(total.messages)}</td><td>${n(total.sessions)}</td><td>${n(S.items.filter((i) => i.status !== "rejected").length)}</td><td>${n(S.readiness.openConflicts)}</td><td>${n(S.gaps.length)}</td></tr>
+    </tbody></table>
+    <p class="sub" style="margin:10px 0 0">Uma resposta pode ter vindo de mais de uma fonte, por isso a soma por fonte pode passar do total.</p></div>`;
+}
+const bar = (label, v, hint) => `<div class="bar-row"><div class="top"><span>${label}</span><span>${pct(v)}</span></div><div class="bar"><div style="width:${pct(v)}"></div></div><div class="hint">${hint}</div></div>`;
+const kpi = (n, t) => `<div class="card kpi"><div class="n">${n}</div><div class="t">${t}</div></div>`;
+const tech = (t, d) => `<div class="card"><b>${t}</b><p>${esc(d)}</p></div>`;
+const step = (todo, text, go) => `<div class="check"><span>${todo ? "○" : "✓"}</span><span style="flex:1">${esc(text)}</span>${todo ? `<button class="btn" onclick="tab='${go}';render()">Ir</button>` : ""}</div>`;
+
+function review() {
+  const cats = [...new Set(S.items.map((i) => i.category))];
+  const list = S.items.filter((i) =>
+    (!filter.status || i.status === filter.status || (filter.status === "approved" && i.status === "edited")) &&
+    (!filter.cat || i.category === filter.cat) &&
+    (!filter.src || (i.channels ?? {})[filter.src]) &&
+    (!filter.q || (i.question + " " + i.answer).toLowerCase().includes(filter.q.toLowerCase())));
+  const highConf = S.items.filter((i) => i.status === "pending" && i.confidence >= 0.7 && !i.stale).map((i) => i.id);
+  return `
+  <h2>Revisão das respostas</h2><p class="sub">Aprove o que está certo, corrija o que precisa. Só o que você aprovar vai para o agente.</p>
+  <div class="toolbar">
+    <select onchange="filter.status=this.value;render()">
+      ${[["pending", "Pendentes"], ["approved", "Aprovadas"], ["rejected", "Rejeitadas"], ["", "Todas"]].map(([v, l]) => `<option value="${v}" ${filter.status === v ? "selected" : ""}>${l}</option>`).join("")}
+    </select>
+    <select onchange="filter.cat=this.value;render()"><option value="">Todas as categorias</option>
+      ${cats.map((c) => `<option value="${c}" ${filter.cat === c ? "selected" : ""}>${CAT[c] ?? c}</option>`).join("")}</select>
+    ${(S.bySource ?? []).length > 1 ? `<select onchange="filter.src=this.value;render()"><option value="">Todas as fontes</option>
+      ${S.bySource.map((b) => `<option value="${b.channel}" ${filter.src === b.channel ? "selected" : ""}>${SRC[b.channel] ?? b.channel}</option>`).join("")}</select>` : ""}
+    <input placeholder="Buscar..." value="${esc(filter.q)}" onchange="filter.q=this.value;render()" />
+    ${highConf.length ? `<button class="btn primary" style="margin-left:auto" onclick="mutate('/api/items/bulk',{ids:${JSON.stringify(highConf)},status:'approved'})">Aprovar ${highConf.length} com alta confiança</button>` : ""}
+  </div>
+  ${list.map(itemCard).join("") || '<div class="card empty">Nada aqui. 🎉</div>'}`;
+}
+
+function itemCard(i) {
+  const conf = i.confidence >= 0.7 ? "ok" : i.confidence >= 0.45 ? "warn" : "bad";
+  const hasConflict = S.conflicts.some((c) => c.itemId === i.id && !c.resolved);
+  return `<div class="card item ${i.status}" id="${i.id}">
+    <div class="q">${esc(i.question)}</div>
+    ${i.variations.length ? `<div class="vars">Também perguntam: ${i.variations.slice(0, 3).map(esc).join(" · ")}</div>` : ""}
+    <div class="a">${esc(i.answer)}</div>
+    <div class="meta">
+      <span class="tag acc">${CAT[i.category] ?? i.category}</span>
+      ${srcTags(i.channels)}
+      <span class="tag ${conf}">confiança ${pct(i.confidence)}</span>
+      <span>${i.occurrences}x · última vez ${date(i.lastSeen)}</span>
+      ${i.stale ? '<span class="tag warn">informação antiga</span>' : ""}
+      ${hasConflict ? '<span class="tag bad">contradição</span>' : ""}
+      <a href="#" onclick="showSession('${i.sources[0]}');return false">ver conversa</a>
+      <div class="actions">
+        <button class="btn ok" onclick="mutate('/api/items/${i.id}',{status:'approved'})">Aprovar</button>
+        <button class="btn" onclick="editItem('${i.id}')">Editar</button>
+        <button class="btn bad" onclick="mutate('/api/items/${i.id}',{status:'rejected'})">Rejeitar</button>
+      </div>
+    </div></div>`;
+}
+
+function editItem(id) {
+  const i = S.items.find((x) => x.id === id);
+  document.getElementById(id).innerHTML = `
+    <label class="sub">Pergunta</label><input id="eq" style="width:100%;margin-bottom:8px" value="${esc(i.question)}" />
+    <label class="sub">Resposta oficial</label><textarea id="ea">${esc(i.answer)}</textarea>
+    <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end">
+      <button class="btn" onclick="render()">Cancelar</button>
+      <button class="btn primary" onclick="mutate('/api/items/${id}',{question:eq.value,answer:ea.value})">Salvar e aprovar</button></div>`;
+}
+
+async function showSession(id) {
+  const s = await api("/api/session/" + id);
+  $("#chat").innerHTML = `<h3>Conversa de origem (anonimizada) ${s.channel ? srcTag(s.channel) : ""}</h3>${s.origin ? `<p class="sub">${esc(s.origin)}</p>` : ""}` +
+    s.messages.map((m) => `<div class="msg ${m.role}"><small>${m.role === "agent" ? "Atendente" : "Cliente"} · ${new Date(m.ts).toLocaleString("pt-BR")}</small>${esc(m.text)}</div>`).join("");
+  dlg.showModal();
+}
+
+function conflicts() {
+  const list = S.conflicts;
+  return `<h2>Contradições</h2><p class="sub">A mesma pergunta recebeu respostas diferentes. Escolha a correta — é isso que deixa o agente "maluco".</p>
+  ${list.map((c) => `<div class="card item ${c.resolved ? "approved" : ""}">
+    <div class="q">${esc(c.question)}</div>
+    ${new Set(c.answers.map((a) => a.channel)).size > 1 ? `<div class="meta" style="margin-top:4px"><span class="tag bad">entre fontes</span><span>${[...new Set(c.answers.map((a) => SRC[a.channel] ?? a.channel))].join(" × ")} dizem coisas diferentes</span></div>` : ""}
+    ${c.resolved ? `<div class="a">✓ Resolvido: ${esc(c.resolution)}</div>` : `
+      <div style="margin-top:10px">${c.answers.map((a, k) => `<label class="opt"><input type="radio" name="${c.id}" value="${k}" ${k === 0 ? "checked" : ""}/>
+        <div><div>${esc(a.answer)}</div><div class="meta">${a.channel ? srcTag(a.channel) : ""} ${date(a.date)} ${k === 0 ? '<span class="tag ok">mais recente</span>' : ""}
+        <a href="#" onclick="showSession('${a.source}');return false">ver conversa</a></div></div></label>`).join("")}
+      <label class="opt"><input type="radio" name="${c.id}" value="custom"/><textarea id="cu_${c.id}" placeholder="Ou escreva a resposta correta..."></textarea></label></div>
+      <div style="text-align:right"><button class="btn primary" onclick="resolve('${c.id}')">Usar esta resposta</button></div>`}
+  </div>`).join("") || '<div class="card empty">Nenhuma contradição. Suas respostas estão consistentes. 🎉</div>'}`;
+}
+function resolve(id) {
+  const c = S.conflicts.find((x) => x.id === id);
+  const v = document.querySelector(`input[name="${id}"]:checked`).value;
+  const resolution = v === "custom" ? document.getElementById("cu_" + id).value.trim() : c.answers[Number(v)].answer;
+  if (!resolution) return alert("Escreva a resposta correta.");
+  mutate("/api/conflicts/" + id, { resolution });
+}
+
+function gaps() {
+  return `<h2>Lacunas</h2><p class="sub">Perguntas que seus clientes fazem e ninguém respondeu direito. Por padrão, o agente vai <b>encaminhar para um humano</b> em vez de inventar.</p>
+  ${S.gaps.map((g) => `<div class="card item"><div class="q">${esc(g.question)}</div>
+    ${g.variations.length ? `<div class="vars">Também: ${g.variations.map(esc).join(" · ")}</div>` : ""}
+    <div class="meta" style="margin-top:8px"><span class="tag warn">${g.occurrences}x sem resposta</span>${srcTags(g.channels)}<span>última vez ${date(g.lastSeen)}</span>
+    <a href="#" onclick="showSession('${g.sources[0]}');return false">ver conversa</a></div></div>`).join("") || '<div class="card empty">Nenhuma lacuna encontrada.</div>'}`;
+}
+
+function exportView() {
+  const approved = S.items.filter((i) => i.status === "approved" || i.status === "edited").length;
+  const open = S.readiness.openConflicts;
+  return `<h2>Exportar para o seu agente</h2><p class="sub">Um .zip pronto para Lovable, Bolt, Cursor, Supabase ou Vercel AI SDK.</p>
+  <div class="card">
+    <div class="check"><span>${approved ? "✓" : "○"}</span><span>${approved} respostas aprovadas</span></div>
+    <div class="check"><span>${open ? "⚠️" : "✓"}</span><span>${open ? open + " contradição(ões) em aberto — o agente pode responder errado nesses pontos" : "Sem contradições abertas"}</span></div>
+    <div class="check"><span>✓</span><span>${S.gaps.length} lacunas viram regra de encaminhamento</span></div>
+    <label style="display:flex;gap:8px;margin:14px 0"><input type="checkbox" id="pend"/> Incluir também respostas ainda não revisadas</label>
+    <button class="btn primary" onclick="doExport()">Gerar knowledge-pack.zip</button>
+    <div id="exres" style="margin-top:12px"></div>
+  </div>`;
+}
+async function doExport() {
+  const r = await api("/api/export", { includePending: pend.checked });
+  $("#exres").innerHTML = `✓ ${r.fileCount} arquivos gerados. <a href="/download">Baixar knowledge-pack.zip</a>`;
+}
+
+// ================================================================ Testar: com e sem a base
+const T = { loaded: false, questions: [], prompt: "", q: "", busy: false, error: "", results: [] };
+
+async function loadTest() {
+  T.loaded = true;
+  try {
+    const r = await api("/api/test");
+    T.questions = r.questions;
+    if (!T.prompt) T.prompt = r.prompt;
+  } catch (err) { T.error = err.message; }
+  if (!W.ai) await checkAi();
+  if (tab === "test") render();
+}
+
+function testEngine() {
+  const ai = W.ai;
+  if (ai?.running && ai.chosen) return { engine: "local", model: localModel(), label: `${localModel()} (IA local, grátis)` };
+  const kind = ["claude", "openai", "gemini"].find((k) => ai?.cloud?.[k]?.configured);
+  if (kind) return { engine: kind, model: W.cloud[kind]?.model, label: `${ENGINE_LABEL[kind]}${W.cloud[kind]?.model ? " " + W.cloud[kind].model : ""} (sua chave)` };
+  return null;
+}
+
+function testView() {
+  // T.label só é preenchido pelo script de imagens (resultado real salvo em docs/teste-real-*.json)
+  const eng = T.label ? { label: T.label } : testEngine();
+  return `<h2>Teste seu agente: antes e depois</h2>
+  <p class="sub">A mesma pergunta para o mesmo modelo. De um lado, só o prompt que você usa hoje. Do outro, o mesmo prompt com a base do agent-brain-rag.</p>
+  <div class="card">
+    ${!eng ? `<div class="notice">Para testar, o agent-brain-rag precisa de uma IA: abra o Ollama (grátis e local) ou conecte a chave do Claude, GPT ou Gemini em <a href="#start">Arquivos</a>, passo 3.</div>` : `<p class="note" style="margin:0 0 10px">Testando com: <b>${esc(eng.label)}</b></p>`}
+    <div class="askrow">
+      <input id="tq" placeholder="Escreva uma pergunta que um cliente faria…" value="${esc(T.q)}" oninput="T.q=this.value" onkeydown="if(event.key==='Enter')runCompare()">
+      <button class="btn primary" ${T.busy || !eng ? "disabled" : ""} onclick="runCompare()">${T.busy ? "Perguntando…" : "Comparar"}</button>
+    </div>
+    ${T.questions.length ? `<div class="chips sug" style="margin-top:10px">${T.questions.map((q, i) => `<span class="chip" onclick="T.q=T.questions[${i}];runCompare()">${esc(q)}</span>`).join("")}</div>
+      <p class="note" style="margin:8px 0 0">Sugestões: perguntas que a sua equipe já respondeu e perguntas que ninguém soube responder.</p>` : ""}
+    <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Prompt que o seu agente usa hoje (pode colar o seu)</summary>
+      <textarea style="margin-top:8px" oninput="T.prompt=this.value">${esc(T.prompt)}</textarea></details>
+    ${T.busy ? `<p class="sub" style="margin:12px 0 0">Perguntando ao modelo duas vezes. Com IA local pode levar alguns segundos.</p>` : ""}
+    ${T.error ? `<div class="notice bad">${esc(T.error)}</div>` : ""}
+  </div>
+  ${T.results.map(resultCard).join("")}`;
+}
+
+function resultCard(r) {
+  const s = (ms) => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+  const base = r.withBase.used.length ? "Usou da base: " + r.withBase.used.map((u) => "“" + u.question + "”").join(", ") : "A base não tem resposta para isso";
+  return `<div class="card" style="margin-top:16px">
+    <p class="testq" style="margin:0">Cliente: ${esc(r.question)}</p>
+    <div class="vs">
+      <div class="side bad"><h4>Só com o seu prompt</h4><div class="ans">${esc(r.naive.answer)}</div><div class="meta2">${s(r.naive.ms)} · o modelo responde de memória</div></div>
+      <div class="side good"><h4>Com a base do agent-brain-rag</h4><div class="ans">${esc(r.withBase.answer)}</div><div class="meta2">${s(r.withBase.ms)} · ${esc(base)}${r.withBase.gaps.length ? " · ninguém da equipe respondeu: deve encaminhar" : ""}</div></div>
+    </div></div>`;
+}
+
+async function runCompare() {
+  const q = (T.q || "").trim();
+  const eng = testEngine();
+  if (!q || !eng || T.busy) return;
+  T.busy = true;
+  T.error = "";
+  render();
+  try {
+    const r = await api("/api/test", { question: q, prompt: T.prompt, engine: eng.engine, model: eng.model });
+    T.results.unshift(r);
+  } catch (err) {
+    T.error = err.message;
+  }
+  T.busy = false;
+  render();
+}
+
+// links com #aba (ex.: "Abrir meu painel" → #overview) trocam de aba sem recarregar
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if (TABS.includes(h) && h !== tab && S && !S.empty) { tab = h; render(); }
+});
+
+// ================================================================ assistente (aba Arquivos)
+const W = { loaded: false, files: [], scan: null, form: null, uploading: "", info: "", error: "", progress: null, ai: null,
+  engine: null, cloud: {} /* kind -> {models, suggested, model, error, busy} */ };
+const ENGINE_LABEL = { local: "IA local", rapido: "Modo rápido", claude: "Claude", openai: "GPT", gemini: "Gemini" };
+const SRC_OK = /\.(txt|json|eml|mbox|zip)$/i;
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+
+async function loadFiles() {
+  const r = await api("/api/files");
+  W.loaded = true;
+  W.files = r.files;
+  W.scan = r.scan;
+  const prev = S.empty ? {} : (S.ingestOptions ?? {});
+  if (!W.form) W.form = { business: S.empty ? "" : S.business, agents: prev.agents ? new Set(prev.agents) : null, domain: prev.domain ?? null, channel: prev.internalChannel ?? null };
+  const sc = W.scan;
+  if (sc) {
+    // sugestões só onde a pessoa ainda não escolheu
+    if (!W.form.agents) W.form.agents = new Set(sc.whatsappAuthors.filter((a) => a.suggested).map((a) => a.name));
+    if (W.form.domain === null) W.form.domain = sc.emailDomains.find((d) => d.suggested)?.domain ?? "";
+    if (W.form.channel === null) W.form.channel = sc.slackChannels.find((c) => c.suggested)?.name ?? "";
+  }
+}
+
+function start() {
+  const recognized = W.files.some((f) => f.channel);
+  const p = W.progress;
+  if (p && (p.phase === "reading" || p.phase === "extracting")) return progressView();
+  return `
+  <h2>${S.empty ? "Vamos deixar seu agente mais inteligente" : "Arquivos e nova análise"}</h2>
+  <p class="sub">Três passos. Tudo roda no seu computador; só se você escolher Claude, GPT ou Gemini no passo 3 é que o texto, já anonimizado, vai para a nuvem.</p>
+  <div class="card stepcard"><div class="stepn">1</div><div>
+    <h3>Envie as conversas</h3>
+    <div class="drop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="onDrop(event)">
+      <b>Arraste aqui os arquivos ou pastas</b>
+      <span>WhatsApp (.zip ou .txt) · e-mail (.mbox ou .eml) · Slack (o .zip do export)</span>
+      <div class="btns">
+        <label class="btn">Escolher arquivos<input type="file" multiple hidden onchange="uploadList(this.files)"></label>
+        <label class="btn">Escolher pasta<input type="file" webkitdirectory hidden onchange="uploadList(this.files)"></label>
+      </div>
+    </div>
+    ${W.uploading ? `<p class="sub" style="margin:10px 0 0">${esc(W.uploading)}</p>` : ""}
+    ${W.info ? `<p class="note" style="margin:10px 0 0">${esc(W.info)}</p>` : ""}
+    ${W.error ? `<div class="notice bad">${esc(W.error)}</div>` : ""}
+    ${fileList()}
+    ${guides()}
+  </div></div>
+  ${recognized ? questions() : `<div class="card stepcard off"><div class="stepn">2</div><div><h3 style="margin:4px 0 0">Quem é da sua empresa?</h3></div></div>
+    <div class="card stepcard off"><div class="stepn">3</div><div><h3 style="margin:4px 0 0">Analisar</h3></div></div>`}`;
+}
+
+function fileList() {
+  if (!W.files.length) return "";
+  // pastas (ex.: export do Slack descompactado) aparecem como uma linha só
+  const groups = new Map();
+  for (const f of W.files) {
+    const key = f.name.includes("/") ? f.name.split("/")[0] : f.name;
+    const g = groups.get(key) ?? { name: key, folder: f.name.includes("/"), n: 0, size: 0, channel: null };
+    g.n++; g.size += f.size; g.channel = g.channel ?? f.channel;
+    groups.set(key, g);
+  }
+  const sources = W.scan?.sources ?? {};
+  const summary = Object.entries(sources).map(([ch, b]) => `${SRC[ch] ?? ch}: ${b.conversations} conversa${b.conversations === 1 ? "" : "s"}`).join(" · ");
+  return `<div class="files">
+    ${summary ? `<p style="margin:0 0 6px"><b>Encontramos</b> ${esc(summary)}</p>` : ""}
+    ${[...groups.values()].map((g) => `<div class="filerow">
+      <span class="fname">${g.folder ? "📁 " : ""}${esc(g.name)}${g.folder ? ` <small>(${g.n} arquivos)</small>` : ""}</span>
+      <small>${kb(g.size)}</small>
+      ${g.channel ? srcTag(g.channel) : '<span class="tag warn" title="Confira se é o export certo. Veja como exportar logo abaixo.">não reconhecido</span>'}
+      <button class="x" title="Remover" onclick='removeFile(${JSON.stringify(g.name)})'>×</button></div>`).join("")}
+    ${!S.empty || W.files.length ? `<p class="note" style="margin:8px 0 0"><a href="#" onclick="resetAll();return false">Começar de novo</a> (apaga os arquivos enviados e a análise)</p>` : ""}
+  </div>`;
+}
+
+function guides() {
+  return `<div style="margin-top:14px">
+  <details class="guide"><summary>Como exportar do WhatsApp</summary><ol>
+    <li>No celular, abra a conversa com o cliente.</li>
+    <li>Android: toque em ⋮ → Mais → Exportar conversa. iPhone: toque no nome do contato → Exportar conversa.</li>
+    <li>Escolha <b>Sem mídia</b> e mande o arquivo para você mesmo (e-mail ou Drive).</li>
+    <li>No computador, arraste o .zip ou o .txt para cá.</li></ol>
+    <p>Dica: 20 a 50 conversas com dúvidas de clientes já fazem diferença. O WhatsApp Business exporta igual.</p></details>
+  <details class="guide"><summary>Como exportar do e-mail</summary><ol>
+    <li>Gmail, mais rápido: abra um e-mail de cliente → ⋮ → <b>Fazer download da mensagem</b> (.eml). Repita para os mais importantes.</li>
+    <li>Gmail, caixa inteira: em takeout.google.com, marque só o Gmail. Chega um .mbox por e-mail (pode levar algumas horas).</li>
+    <li>Outros programas: salve as mensagens como .eml.</li></ol>
+    <p>As respostas da sua equipe e as perguntas do cliente na mesma conversa viram um atendimento.</p></details>
+  <details class="guide"><summary>Como exportar do Slack</summary><ol>
+    <li>Precisa ser administrador do workspace.</li>
+    <li>Clique no nome do workspace → Ferramentas e configurações → <b>Importar/exportar dados</b> → Exportar.</li>
+    <li>Baixe o .zip e arraste para cá, sem descompactar.</li></ol>
+    <p>Nos planos gratuito e Pro, o export traz só os canais públicos.</p></details>
+  </div>`;
+}
+
+function questions() {
+  const sc = W.scan, f = W.form;
+  const p = W.progress;
+  return `
+  <div class="card stepcard"><div class="stepn">2</div><div>
+    <h3>Quem é da sua empresa?</h3>
+    <p class="sub" style="margin-bottom:0">Assim o agent-brain-rag separa quem pergunta (cliente) de quem responde (sua equipe). Esses nomes só aparecem aqui; antes da análise eles viram [NOME].</p>
+    <label class="field"><span>Nome da empresa</span><input type="text" id="f_business" placeholder="Ex.: Loja da Ana" value="${esc(f.business)}" oninput="W.form.business=this.value"></label>
+    ${sc.whatsappAuthors.length ? `<div class="field"><span>No WhatsApp, quem responde pela empresa?</span>
+      <div class="chips">${sc.whatsappAuthors.map((a, i) => `<label class="chip"><input type="checkbox" ${f.agents.has(a.name) ? "checked" : ""} onchange="toggleAgent(${i},this.checked)">${esc(a.name)} <small>${a.conversations} conversa${a.conversations === 1 ? "" : "s"}</small></label>`).join("")}</div>
+      <span class="note">Marcamos quem aparece em mais conversas. Marque todos os atendentes.</span></div>` : ""}
+    ${sc.sources.email ? `<div class="field"><span>Qual é o e-mail da empresa?</span>
+      ${sc.emailDomains.length ? `<div class="chips">${sc.emailDomains.map((d, i) => `<label class="chip"><input type="radio" name="dom" ${f.domain === d.domain ? "checked" : ""} onchange="W.form.domain=W.scan.emailDomains[${i}].domain">@${esc(d.domain)} <small>${d.threads} conversa${d.threads === 1 ? "" : "s"}</small></label>`).join("")}
+        <label class="chip"><input type="radio" name="dom" ${f.domain === "" ? "checked" : ""} onchange="W.form.domain=''">Nenhum destes</label></div>
+        <span class="note">Quem escreve deste domínio é da sua equipe.</span>`
+        : `<span class="note">Não achamos um domínio próprio (só gmail, hotmail…). Vamos tentar descobrir pelos próprios e-mails.</span>`}</div>` : ""}
+    ${sc.slackChannels.length ? `<div class="field"><span>No Slack, qual canal é só da sua equipe? <small class="note">(opcional)</small></span>
+      <select onchange="W.form.channel=this.value" style="max-width:420px"><option value="">Nenhum, descobrir sozinho</option>
+      ${sc.slackChannels.map((c) => `<option value="${esc(c.name)}" ${f.channel === c.name ? "selected" : ""}>#${esc(c.name)}</option>`).join("")}</select>
+      <span class="note">Quem está nesse canal é atendente. Convidados de fora são sempre clientes.</span></div>` : ""}
+  </div></div>
+  <div class="card stepcard"><div class="stepn">3</div><div>
+    <h3>Analisar</h3>
+    ${engines()}
+    ${S.empty ? "" : '<div class="notice">Uma nova análise substitui a atual, inclusive as revisões que você já fez.</div>'}
+    ${p?.phase === "error" ? `<div class="notice bad">Não deu certo: ${esc(p.error)}</div>` : ""}
+    <button class="btn primary" onclick="runProcess()">Analisar conversas</button>
+  </div></div>`;
+}
+
+function localReady() { return !!(W.ai?.running && W.ai.modelReady); }
+function currentEngine() {
+  if (W.engine) return W.engine;
+  return localReady() ? "local" : "rapido";
+}
+
+function engines() {
+  const ai = W.ai, e = currentEngine();
+  const opt = (id, title, desc, disabled) => `<label class="engine ${disabled ? "disabled" : ""}"><input type="radio" name="engine" ${e === id ? "checked" : ""} ${disabled ? "disabled" : ""} onchange="W.engine='${id}';render()"><b>${title}</b><small>${desc}</small></label>`;
+  const cloud = ai?.cloud ?? {};
+  const cloudDesc = (k) => `Melhor qualidade. Envia para a ${esc(cloud[k]?.company ?? "")} só o texto já anonimizado e cobra na sua conta.${cloud[k]?.configured ? " <b>Chave conectada.</b>" : ""}`;
+  return `<div class="field" style="margin-top:4px"><span>Como analisar?</span>
+    <div class="engines">
+      ${opt("local", "IA local (Ollama)", !ai ? "Verificando…" : localReady() ? `Pronta: ${esc(localModel())}. Grátis, nada sai do seu computador.` : ai.running ? "O Ollama está aberto, mas sem nenhum modelo instalado. Baixe um na Visão geral." : "Grátis e privada, mas o Ollama não está instalado ou aberto. Dá para ativar depois, na Visão geral.", !localReady())}
+      ${opt("rapido", "Modo rápido, sem IA", "Grátis, na hora e sem instalar nada. Respostas mais simples: bom para começar.")}
+      ${opt("claude", "Claude (Anthropic)", cloudDesc("claude"))}
+      ${opt("openai", "GPT (OpenAI)", cloudDesc("openai"))}
+      ${opt("gemini", "Gemini (Google)", cloudDesc("gemini"))}
+    </div></div>
+    ${e === "local" && localReady() ? localBox() : ""}
+    ${["claude", "openai", "gemini"].includes(e) ? cloudBox(e) : ""}`;
+}
+
+function localModel() { return W.localModel ?? W.ai?.chosen ?? ""; }
+
+function localBox() {
+  const ai = W.ai;
+  return `<div class="cloudbox">
+    <label class="row"><span>Modelo</span><select onchange="W.localModel=this.value;render()">
+      ${ai.installed.map((m) => `<option ${m === localModel() ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+    <div class="note">${/deepseek-r1|qwq|:?r1\b/.test(localModel()) ? "Este modelo pensa antes de responder: costuma acertar mais, mas leva mais tempo por atendimento. " : ""}${ai.recommendedReady ? "" : `Para português, o recomendado é o ${esc(ai.model)}; dá para baixar na Visão geral.`}</div>
+  </div>`;
+}
+
+function cloudBox(kind) {
+  const info = W.ai?.cloud?.[kind] ?? {};
+  const c = (W.cloud[kind] ??= {});
+  // chave já configurada (variável de ambiente ou conectada antes): busca os modelos depois de desenhar
+  if (info.configured && !c.models && !c.busy && !c.error) { c.busy = true; setTimeout(() => connectCloud(kind, ""), 0); }
+  return `<div class="cloudbox">
+    <div class="note">O que vai para a ${esc(info.company)}: só o texto de cada atendimento <b>já anonimizado</b> ([NOME], [CPF], [TELEFONE]…). Os arquivos originais ficam no seu computador. A chave fica só na memória do agent-brain-rag enquanto o painel estiver aberto.</div>
+    ${info.configured && info.source === "ambiente" ? `<div class="note">Usando a chave ${esc(info.env?.[0] ?? "")} deste computador.</div>` : `
+    <div class="row"><input type="password" id="key_${kind}" placeholder="Cole aqui a chave da API da ${esc(info.company)}" autocomplete="off">
+      <button class="btn" onclick="connectCloud('${kind}', document.getElementById('key_${kind}').value)">${c.busy ? "Conectando…" : "Conectar"}</button></div>
+    <div class="note">Não tem chave? Crie em <a href="${esc(info.keyUrl)}" target="_blank" rel="noopener">${esc((info.keyUrl ?? "").replace("https://", ""))}</a>.</div>`}
+    ${c.error ? `<div class="notice bad">${esc(c.error)}</div>` : ""}
+    ${c.models ? `<label class="row"><span>Modelo</span><select onchange="W.cloud['${kind}'].model=this.value">
+      ${c.models.map((m) => `<option ${m === c.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+      <div class="note">${W.scan ? `${Object.values(W.scan.sources).reduce((n, b) => n + b.conversations, 0)} conversas para analisar. ` : ""}Uma chamada por atendimento; o custo depende do modelo escolhido.</div>` : ""}
+  </div>`;
+}
+
+async function connectCloud(kind, key) {
+  const c = (W.cloud[kind] ??= {});
+  c.busy = true;
+  c.error = "";
+  render();
+  try {
+    const r = await api("/api/ai/connect", { kind, key });
+    Object.assign(c, { models: r.models, model: c.model && r.models.includes(c.model) ? c.model : r.suggested });
+    W.ai = await api("/api/ai");
+  } catch (err) {
+    c.error = err.message;
+  }
+  c.busy = false;
+  render();
+}
+
+function engineRequest() {
+  const e = currentEngine();
+  if (["claude", "openai", "gemini"].includes(e)) return { engine: e, model: W.cloud[e]?.model };
+  if (e === "local") return { engine: e, model: localModel() };
+  return { engine: e };
+}
+
+function progressView() {
+  const p = W.progress;
+  const frac = p.total ? p.done / p.total : 0;
+  const msg = p.phase === "reading" ? "Lendo os arquivos e removendo dados pessoais…" : `Analisando atendimento ${p.done} de ${p.total}`;
+  return `<h2>Analisando suas conversas</h2><p class="sub">Pode levar alguns minutos com a IA local. Não feche esta janela.</p>
+  <div class="card">
+    <div class="bar-row"><div class="top"><span>${esc(msg)}</span><span>${p.phase === "reading" ? "" : pct(frac)}</span></div>
+    <div class="bar"><div style="width:${p.phase === "reading" ? 4 : Math.max(4, frac * 100)}%"></div></div>
+    ${p.provider ? `<div class="hint">${esc(providerLabel(p.provider))}</div>` : ""}</div>
+  </div>`;
+}
+
+function providerLabel(name) {
+  if (name === "heuristic") return "Modo rápido, sem IA";
+  const [kind, ...rest] = name.split(":");
+  const model = rest.join(":");
+  return kind === "ollama" ? `IA local: ${model}` : `${ENGINE_LABEL[kind] ?? kind}: ${model} (texto anonimizado enviado para a nuvem)`;
+}
+
+function toggleAgent(i, on) {
+  const name = W.scan.whatsappAuthors[i].name;
+  on ? W.form.agents.add(name) : W.form.agents.delete(name);
+}
+
+async function walkEntries(entries) {
+  const out = [];
+  const walk = async (entry, path) => {
+    if (entry.isFile) {
+      const file = await new Promise((res, rej) => entry.file(res, rej));
+      out.push({ file, path: path + file.name });
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      let batch;
+      do {
+        batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        for (const e of batch) await walk(e, path + entry.name + "/");
+      } while (batch.length);
+    }
+  };
+  for (const e of entries) await walk(e, "");
+  return out;
+}
+
+async function onDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("over");
+  // as entradas precisam ser lidas antes do primeiro await
+  const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+  const files = [...e.dataTransfer.files];
+  const items = entries.length ? await walkEntries(entries) : files.map((f) => ({ file: f, path: f.name }));
+  await uploadItems(items);
+}
+
+function uploadList(list) {
+  return uploadItems([...list].map((f) => ({ file: f, path: f.webkitRelativePath || f.name })));
+}
+
+async function uploadItems(items) {
+  const ok = items.filter((i) => SRC_OK.test(i.path) && !i.path.split("/").some((p) => p.startsWith(".") || p === "__MACOSX"));
+  const skipped = items.length - ok.length;
+  W.error = "";
+  W.info = "";
+  try {
+    for (const [k, i] of ok.entries()) {
+      W.uploading = `Enviando ${k + 1} de ${ok.length}: ${i.path}`;
+      render();
+      const res = await fetch("/api/upload?name=" + encodeURIComponent(i.path), { method: "POST", body: i.file });
+      if (!res.ok) throw new Error((await res.json()).error);
+    }
+  } catch (err) {
+    W.error = err.message;
+  }
+  W.uploading = "";
+  if (skipped) W.info = `${skipped} arquivo(s) ignorado(s): fotos, áudios e outros formatos não são necessários.`;
+  if (!ok.length && !skipped) W.info = "Nenhum arquivo encontrado.";
+  await loadFiles();
+  render();
+}
+
+async function removeFile(name) {
+  const r = await api("/api/files/delete", { name });
+  W.files = r.files;
+  W.scan = r.scan;
+  render();
+}
+
+async function resetAll() {
+  if (!confirm("Apagar os arquivos enviados e a análise atual?")) return;
+  S = await api("/api/reset", {});
+  Object.assign(W, { loaded: false, files: [], scan: null, form: null, info: "", error: "", progress: null });
+  tab = "start";
+  await loadFiles();
+  render();
+}
+
+async function runProcess(opts) {
+  const f = W.form;
+  const req = opts ?? {
+    business: f.business,
+    agents: [...(f.agents ?? [])],
+    domain: f.domain || undefined,
+    internalChannel: f.channel || undefined,
+    ...engineRequest(),
+  };
+  try {
+    W.progress = await api("/api/process", req);
+  } catch (err) {
+    W.progress = { phase: "error", error: err.message };
+  }
+  tab = "start";
+  render();
+  while (W.progress.phase === "reading" || W.progress.phase === "extracting") {
+    await new Promise((r) => setTimeout(r, 700));
+    W.progress = await api("/api/progress");
+    if (tab === "start") render();
+  }
+  if (W.progress.phase === "done") {
+    W.progress = null;
+    W.form = null;
+    W.loaded = false;
+    tab = "overview";
+    history.replaceState(null, "", "#overview");
+    await load();
+  } else render();
+}
+
+// ================================================================ IA local
+async function checkAi() {
+  try { W.ai = await api("/api/ai"); } catch { W.ai = null; }
+  if (!S.empty && (tab === "overview" || tab === "start")) render();
+  else if (S.empty) render();
+  if (W.ai?.pull?.active) setTimeout(checkAi, 1500);
+}
+
+function aiCard() {
+  const ai = W.ai;
+  const ready = ai?.running && ai.modelReady;
+  const pull = ai?.pull;
+  let body;
+  if (!ai) body = '<p class="sub">Verificando…</p>';
+  else if (!ai.running) body = `<ol><li>Baixe o <b>Ollama</b> em <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a> e abra o programa (é gratuito).</li>
+    <li>Volte aqui e clique em <b>Verificar de novo</b>.</li></ol>
+    <button class="btn" onclick="checkAi()">Verificar de novo</button>`;
+  else if (pull?.active) {
+    const frac = pull.total ? pull.completed / pull.total : 0;
+    body = `<div class="bar-row"><div class="top"><span>Baixando ${esc(pull.model)} (${esc(pull.status)})</span><span>${pull.total ? pct(frac) : ""}</span></div>
+      <div class="bar"><div style="width:${Math.max(3, frac * 100)}%"></div></div><div class="hint">Pode continuar usando o painel enquanto baixa.</div></div>`;
+  } else if (!ready) body = `<p>O Ollama está aberto, mas não tem nenhum modelo de conversa instalado. Baixe o recomendado para português (cerca de 6 GB, uma vez só).</p>
+    ${pull?.error ? `<div class="notice bad">${esc(pull.error)}</div>` : ""}
+    <button class="btn primary" onclick="pullModel()">Baixar o modelo</button>`;
+  else body = `<p><span class="tag ok">IA local pronta</span> Você já tem ${ai.installed.length} modelo${ai.installed.length === 1 ? "" : "s"} no Ollama. Analise de novo para trocar as respostas do modo rápido pelas da IA.</p>
+    <label class="row" style="display:flex;gap:8px;align-items:center;margin:8px 0"><span>Modelo</span><select onchange="W.localModel=this.value">
+      ${ai.installed.map((m) => `<option ${m === localModel() ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+    <div class="notice">A nova análise substitui a atual, inclusive as revisões que você já fez.</div>
+    <button class="btn primary" onclick="runProcess({business:S.business,...(S.ingestOptions??{}),engine:'local',model:localModel()})">Analisar de novo com IA</button>
+    ${ai.recommendedReady ? "" : `<p class="note" style="margin:12px 0 0">Opcional: o ${esc(ai.model)} costuma ir melhor em português.
+      ${pull?.error ? `<span style="color:var(--bad)">${esc(pull.error)}</span>` : `<a href="#" onclick="pullModel();return false">Baixar o ${esc(ai.model)}</a> (cerca de 6 GB).`}</p>`}`;
+  return `<div class="card ai"><h3>Quer respostas melhores? Ative a IA local</h3>
+    <p class="sub" style="margin-bottom:8px">Esta análise foi feita no modo rápido, sem IA. Com a IA local, gratuita e rodando no seu computador, o agent-brain-rag entende melhor as perguntas e escreve respostas mais completas.</p>${body}
+    <p class="note" style="margin:12px 0 0">Prefere não instalar nada? Em <a href="#start" onclick="tab='start';render();return false">Arquivos</a>, escolha Claude, GPT ou Gemini e use a sua chave.</p></div>`;
+}
+
+async function pullModel() {
+  try { W.ai = await api("/api/ai/pull", {}); } catch (err) { W.ai = { ...W.ai, pull: { error: err.message } }; }
+  render();
+  if (W.ai?.pull?.active) setTimeout(checkAi, 1500);
+}
+
+load();
+</script>
+</body>
+</html>

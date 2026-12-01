@@ -1,0 +1,24 @@
+[
+  {
+    "type": "message",
+    "user": "U04TIAGO",
+    "text": "O lembrete por WhatsApp sai com o nome do salão?",
+    "ts": "1795115400.000100",
+    "thread_ts": "1795115400.000100",
+    "reply_count": 2
+  },
+  {
+    "type": "message",
+    "user": "U01LIA",
+    "text": "Sai sim, com o nome do salão que você cadastrou. A mensagem vai 24 horas antes do horário.",
+    "ts": "1795116300.000100",
+    "thread_ts": "1795115400.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04TIAGO",
+    "text": "Show, valeu!",
+    "ts": "1795116360.000100",
+    "thread_ts": "1795115400.000100"
+  }
+]

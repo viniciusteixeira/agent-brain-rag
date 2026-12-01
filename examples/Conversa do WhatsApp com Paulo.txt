@@ -1,0 +1,8 @@
+20/11/2026 09:05 - Paulo: Bom dia
+20/11/2026 09:05 - Paulo: Vocês têm app de iPhone?
+20/11/2026 09:12 - Encaixe Suporte: Bom dia, Paulo! Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial.
+20/11/2026 09:13 - Paulo: Consigo importar meus clientes de uma planilha?
+20/11/2026 09:15 - Encaixe Suporte: Consegue sim! Vá em Configurações > Importar e envie a planilha em CSV ou Excel.
+20/11/2026 09:16 - Paulo: Onde ficam os dados dos meus clientes?
+20/11/2026 09:19 - Encaixe Suporte: Ficam em servidores no Brasil, com backup diário. Você pode exportar ou apagar tudo quando quiser.
+20/11/2026 09:19 - Paulo: Valeu!
