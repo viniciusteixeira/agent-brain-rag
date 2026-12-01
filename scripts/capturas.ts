@@ -138,6 +138,10 @@ async function main() {
   await page.setViewport({ width: 1600, height: 838, deviceScaleFactor: 1.5 });
   await page.goto(pathToFileURL(join(ROOT, "docs/index.html")).href, { waitUntil: "networkidle0" });
   await page.screenshot({ path: join(IMG, "lp.png") });
+  // versão em inglês (?lang=en): capa do README em inglês
+  await page.goto(pathToFileURL(join(ROOT, "docs/index.html")).href + "?lang=en", { waitUntil: "networkidle0" });
+  await page.screenshot({ path: join(IMG, "lp-en.png") });
+  console.log("  docs/img/lp-en.png (capa em inglês)");
   console.log("  docs/img/lp.png (capa e prévia do link, 2400×1257)");
   await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
   // placar do teste real (seção #teste da LP): imagem do README
@@ -145,6 +149,9 @@ async function main() {
   await page.goto(pathToFileURL(join(ROOT, "docs/index.html")).href, { waitUntil: "networkidle0" });
   await (await page.$("#teste"))!.screenshot({ path: join(IMG, "teste-real.png") });
   console.log("  docs/img/teste-real.png (placar do teste real)");
+  await page.goto(pathToFileURL(join(ROOT, "docs/index.html")).href + "?lang=en", { waitUntil: "networkidle0" });
+  await (await page.$("#teste"))!.screenshot({ path: join(IMG, "teste-real-en.png") });
+  console.log("  docs/img/teste-real-en.png (placar em inglês)");
 
   await page.setViewport({ width: 1080, height: 1350, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(join(LI, "carrossel.html")).href, { waitUntil: "networkidle0" });

@@ -253,12 +253,12 @@ footer{padding:28px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
       <div class="qa">
         <div class="q">Vocês têm app para iPhone?</div>
         <div class="ans bad"><small>SÓ COM O PROMPT · INVENTOU</small>"Sim, temos um aplicativo para o iPhone, que pode ser baixado na App Store."</div>
-        <div class="ans good"><small>COM O KPACK</small>"Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial."</div>
+        <div class="ans good"><small>COM A BASE</small>"Ainda não temos app na App Store. Mas o Encaixe abre no navegador do celular e você pode adicionar à tela inicial."</div>
       </div>
       <div class="qa">
         <div class="q">Vocês têm API?</div>
         <div class="ans bad"><small>SÓ COM O PROMPT · INVENTOU</small>"Sim, a Encaixe tem uma API disponível para que os desenvolvedores possam integrar nossos serviços."</div>
-        <div class="ans good"><small>COM O KPACK · NINGUÉM DA EQUIPE SABIA</small>"Vou confirmar essa informação com a equipe e já te retorno."</div>
+        <div class="ans good"><small>COM A BASE · NINGUÉM DA EQUIPE SABIA</small>"Vou confirmar essa informação com a equipe e já te retorno."</div>
       </div>
     </div>
     </div>
@@ -382,9 +382,12 @@ eval/test_questions.jsonl <span class="c"># perguntas para testar antes do ar</s
       <div class="ctas js-local" hidden><a class="btn primary js-start" href="#comecar">Iniciar agora <span aria-hidden="true">→</span></a></div>
     </div>
     <div id="install">
-<pre class="term"><span class="c"># precisa do Node.js 20+ (nodejs.org)</span>
+<pre class="term"><span class="c"># Node.js 20+ ou Bun 1.1+</span>
 <span class="k">npx</span> agent-brain-rag demo   <span class="c"># painel com o exemplo pronto</span>
-<span class="k">npx</span> agent-brain-rag        <span class="c"># comece com as suas conversas</span></pre>
+<span class="k">npx</span> agent-brain-rag        <span class="c"># comece com as suas conversas</span>
+
+<span class="c"># com Bun</span>
+<span class="k">bunx</span> agent-brain-rag demo</pre>
     </div>
   </div>
 </section>
@@ -396,8 +399,100 @@ eval/test_questions.jsonl <span class="c"># perguntas para testar antes do ar</s
 
 <script>
 {
+  // ---------- English version (?lang=en): same page, texts swapped section by section ----------
+  const EN = new URLSearchParams(location.search).get("lang") === "en";
+  if (EN) {
+    document.documentElement.lang = "en";
+    document.title = "agent-brain-rag: make your agent smarter";
+    const set = (root, sel, list) => {
+      const els = root.querySelectorAll(sel);
+      if (els.length !== list.length) console.warn("i18n:", sel, els.length, "≠", list.length);
+      els.forEach((el, i) => { if (list[i] !== undefined) el.innerHTML = list[i]; });
+    };
+    const D = document;
+    const S = [...D.querySelectorAll("section.band")]; // 0 real test, 1 why, 2 how, 3 where, 4 AI, 5 FAQ, 6 final
+    set(D, ".top nav a", ["Real test", "How it works", "FAQ", "Get started"]);
+    set(D, ".hero .kick", ["For people building agents on Lovable, v0, Bolt, Cursor or n8n"]);
+    set(D, ".hero h1", ["Make your agent smarter with <em>your company’s data</em>."]);
+    set(D, ".hero .lead", ["Your agent makes things up because it doesn’t know your company. agent-brain-rag turns your WhatsApp, email and Slack history into a reviewed brain it checks before answering: plans, rules, exceptions and what your product doesn’t do."]);
+    set(D, ".hero .ctas a", ['Get started <span aria-hidden="true">→</span>', "See the real test"]);
+    set(D, ".js-panel", ['Already analyzed your conversations? <a href="/app#test">Open my dashboard</a>']);
+    set(D, ".hero .trust", ["<span>Free and open source</span><span>Runs on your computer</span><span>Personal data removed before any AI</span>"]);
+    set(D, ".works .lbl", ["Works with", "Learns from"]);
+    set(D, ".works small", ["soon"]);
+    D.querySelectorAll(".works .brand-i").forEach((el) => { if (el.lastChild?.textContent === "E-mail") el.lastChild.textContent = "Email"; });
+
+    set(S[0], "h2", ["Same model, same prompt. Only the knowledge base changed."]);
+    set(S[0], ".head p", ["We asked 9 questions that customers of a scheduling app really ask. One side got only the typical prompt of an agent built in an afternoon. The other got the same prompt plus the knowledge base agent-brain-rag built from the support conversations."]);
+    set(S[0], ".tile p", ["answers made up with the prompt only, on both models tested. The other 3 were generic, had invented details or were a lucky guess.", "correct or handed off to a human with agent-brain-rag, on both models. Nothing made up."]);
+    set(S[0], ".tile .big", ["6 of 9", "9 of 9"]);
+    set(S[0], ".test-head", ["<b>Two of the 9 answers, translated</b><span>llama3.2, local</span>"]);
+    set(S[0], ".q", ["Do you have an iPhone app?", "Do you have an API?"]);
+    set(S[0], ".ans", [
+      "<small>PROMPT ONLY · MADE UP</small>“Yes, we have an iPhone app that you can download from the App Store.”",
+      "<small>WITH THE KNOWLEDGE BASE</small>“We don’t have an app on the App Store yet. But Encaixe opens in your phone’s browser and you can add it to your home screen.”",
+      "<small>PROMPT ONLY · MADE UP</small>“Yes, Encaixe has an API available so developers can integrate our services.”",
+      "<small>WITH THE KNOWLEDGE BASE · NOBODY ON THE TEAM KNEW</small>“Let me check with the team and get back to you.”",
+    ]);
+    set(S[0], "th", ["Customer question", "Prompt only", "With agent-brain-rag"]);
+    set(S[0], ".fine", ['Table: llama3.2 (3B) answers. We repeated it with deepseek-r1 (14B), a much bigger model, and the score was the same: 6 of 9 made up without the knowledge base, 9 of 9 with agent-brain-rag. Both running locally on Ollama, temperature 0. Fictional company and conversations (“Encaixe”, in the <code>examples/</code> folder); the test ran in Portuguese and the answers above are translated. Full, unedited answers (in Portuguese): <a class="js-file" data-path="docs/teste-real-llama3.2-latest.md" href="teste-real-llama3.2-latest.md">llama3.2</a> and <a class="js-file" data-path="docs/teste-real-deepseek-r1-14b.md" href="teste-real-deepseek-r1-14b.md">deepseek-r1</a>. Run it yourself with <code>npx agent-brain-rag demo</code> and the Test tab.']);
+
+    set(S[1], "h2", ["Why your agent makes things up"]);
+    set(S[1], ".head p", ["Models are trained to always answer. If the prompt doesn’t say how your company works, they fill the gap with whatever sounds plausible."]);
+    set(S[1], ".card h3", ["It doesn’t know what your team knows", "It would rather guess than say “I don’t know”", "Your team answers differently"]);
+    set(S[1], ".card p:not(.fix)", ["Plans, rules, exceptions and, above all, what your product doesn’t do. That lives in your support conversations, not in the prompt.", "Asked whether there’s an API? It says yes and even describes how it works. That’s how angry customers are born.", "On WhatsApp someone said “30-day refund”. By email, “7 days”. Which one will your agent repeat?"]);
+    set(S[1], ".card .fix", ["<b>With agent-brain-rag:</b> your team’s real answers become the knowledge base the agent checks.", "<b>With agent-brain-rag:</b> what nobody on the team answered becomes a hand-off to a human.", "<b>With agent-brain-rag:</b> the contradiction shows up in the dashboard and you decide once."]);
+
+    set(S[2], "h2", ["From chat history to agent in about 10 minutes"]);
+    set(S[2], ".head p", ["Everything in the browser, after one command in the terminal. No account, no credit card, your conversations never leave your machine."]);
+    set(S[2], ".step h3", ["Drop in your conversations", "Review what matters", "Test it and plug it into your agent"]);
+    set(S[2], ".step p", ["WhatsApp exports, emails (.mbox or .eml) and the Slack export. agent-brain-rag detects each source, figures out who is on your team and removes personal data (names, phone numbers, emails, Brazilian tax IDs) before any analysis.", "Approve answers, pick the right one when your team answered differently and see the questions nobody could answer.", "In the Test tab, ask questions and watch your agent answer with and without the knowledge base. Then export the pack and paste it into Lovable, or load it into Supabase."]);
+
+    set(S[3], "h2", ["Built for the stack you already use"]);
+    set(S[3], ".head p", ["The pack is plain files. Nothing is locked into agent-brain-rag: search runs in your own Supabase, with full-text search and no embedding costs."]);
+    set(S[3], ".plat > span", ["paste <code>LOVABLE_PROMPT.md</code> and it builds the table, search and chat", "<code>migration.sql</code> + <code>seed.sql</code> with full-text search", "paste <code>VERCEL_V0_PROMPT.md</code> into v0: a Next.js chat with the AI SDK and search ready in <code>vercel-ai-sdk.ts</code>", "the same prompt and knowledge base in your project", '<span class="soon">soon</span>']);
+    set(S[3], ".plat b", ["Lovable", "Supabase", "v0 and Vercel", "Bolt and Cursor", "n8n"]);
+    set(S[3], "pre.term", ['<span class="c"># knowledge-pack.zip</span>\nLOVABLE_PROMPT.md        <span class="c"># paste into Lovable, Bolt or Cursor</span>\nVERCEL_V0_PROMPT.md      <span class="c"># paste into v0 (Next.js + AI SDK)</span>\nagent/system_prompt.md   <span class="c"># rules: never make things up, hand off</span>\nknowledge/faq.jsonl      <span class="c"># answers you reviewed</span>\nknowledge/gaps.json      <span class="c"># what nobody can answer</span>\nsupabase/migration.sql   <span class="c"># table + match_knowledge()</span>\nintegrations/vercel-ai-sdk.ts <span class="c"># AI SDK search tool</span>\neval/test_questions.jsonl <span class="c"># questions to test before going live</span>']);
+
+    set(S[4], "h2", ["You pick the AI. And how much to pay."]);
+    set(S[4], ".head p", ["To build the knowledge base and for the side-by-side test. Start for free; switch whenever you want."]);
+    set(S[4], ".opt h3", ["Quick mode", "Local AI (Ollama)", "Claude, GPT or Gemini"]);
+    set(S[4], ".opt .price", ["Free", "Free", "Your own API key"]);
+    set(S[4], ".opt > p:not(.price)", ["Builds the knowledge base right away, no AI to install. Good to see results in minutes.", "Nothing leaves your computer. If you already have models in Ollama, agent-brain-rag uses yours.", "The best quality. Only text that has already been anonymized goes to the cloud, with [NOME] and [CPF] in place of personal data."]);
+
+    set(S[5], "h2", ["FAQ"]);
+    set(S[5], ".head p", ["Still have questions? Open an issue on GitHub."]);
+    set(S[5], "summary", ["What about prices that change every week?", "Does it work with Vercel and v0?", "Is this RAG?", "Does my data leave my computer?", "How many conversations do I need?", "How much does it cost?", "Do I need to know how to code?"]);
+    set(S[5], "details p", [
+      "Data that changes all the time (stock, today’s price, order status) has to come from your system, through an API. agent-brain-rag handles what lives in your team’s heads: rules, policies, what the product does or doesn’t do and how to answer. And it flags answers that are old.",
+      "Yes. The pack includes a prompt to paste into v0, which builds a Next.js chat with the AI SDK, plus a search tool ready for your project. The knowledge base lives in Supabase; you deploy on Vercel like any Next.js app.",
+      "Yes: retrieve from the knowledge base, put the results in the prompt, generate. Retrieval is full-text search in Postgres (hybrid search with pgvector is on the roadmap). It’s also the part most people skip: RAG only works if what it retrieves is right and reviewed.",
+      "No, unless you choose Claude, GPT or Gemini. Even then, only text that has already been anonymized is sent; your original files stay with you.",
+      "20 to 50 support conversations are already enough to see a difference. The more, the better the coverage. The dashboard shows what is still unanswered.",
+      "agent-brain-rag is free and open source (MIT). With local AI or quick mode there is no cost. With Claude, GPT or Gemini, you only pay for usage on your own account.",
+      "Just copy one command into the terminal. Everything else happens in the browser: drop files, answer two questions, review and test.",
+    ]);
+
+    set(S[6], "h2", ["Watch your agent stop making things up."]);
+    set(S[6], "h2 + p", ["One command in the terminal. The demo comes with the Encaixe example: in 2 minutes you run the side-by-side test; then just drop in your own conversations."]);
+    set(S[6], ".js-local a", ['Get started <span aria-hidden="true">→</span>']);
+    set(S[6], "#install pre", ['<span class="c"># Node.js 20+ or Bun 1.1+</span>\n<span class="k">npx</span> agent-brain-rag demo   <span class="c"># dashboard with a ready-made example</span>\n<span class="k">npx</span> agent-brain-rag        <span class="c"># start with your own conversations</span>\n\n<span class="c"># with Bun</span>\n<span class="k">bunx</span> agent-brain-rag demo']);
+    set(D, "footer span", ["agent-brain-rag · open source (MIT license) · fictional examples · Lovable, Vercel, Supabase and other trademarks belong to their owners; agent-brain-rag is not affiliated with them."]);
+    set(D, "footer a", ["Code on GitHub"]);
+  }
+
   // Resultado do teste real (llama3.2 local, temperatura 0). Texto completo em docs/teste-real-llama3.2-latest.md.
-  const ROWS = [
+  const ROWS = EN ? [
+    ["Do you have an iPhone app?", "bad", "Made up: \"download it from the App Store\"", "No app; works in the phone’s browser"],
+    ["Does Encaixe sync with Google Calendar?", "mid", "Yes, and made up that it syncs email and contacts", "Yes, it syncs with Google Calendar"],
+    ["How much for a salon with 3 professionals?", "bad", "Made up: \"R$ 5,000 to R$ 20,000 per month\"", "Team plan: R$ 89/month, up to 5 professionals"],
+    ["If I cancel, is there a fee?", "mid", "Generic: talked about fees on orders and deliveries", "No fee; cancel from the dashboard"],
+    ["Can I charge a deposit via Pix?", "mid", "Yes, with made-up step-by-step instructions", "Yes, with your own Pix key and no Encaixe fee"],
+    ["How long do I have to ask for a refund?", "bad", "Wrong: 30 days", "7 days after the charge"],
+    ["Do you have an API?", "bad", "Made up: \"yes, for developers\"", "Let me check with the team (handed off)"],
+    ["Do you integrate with Mercado Pago?", "bad", "Made up: \"yes, we integrate\"", "Let me check with the team (handed off)"],
+    ["Do you issue invoices for my customers?", "bad", "Made up: \"yes, our team of specialists\"", "Let me check with the team (handed off)"],
+  ] : [
     ["Vocês têm app para iPhone?", "bad", "Inventou: \"baixe na App Store\"", "Não tem app; funciona no navegador do celular"],
     ["O Encaixe sincroniza com o Google Agenda?", "mid", "Sim, e inventou que sincroniza e-mail e contatos", "Sim, sincroniza com o Google Agenda"],
     ["Quanto custa para um salão com 3 profissionais?", "bad", "Inventou: \"de R$ 5.000 a R$ 20.000 por mês\"", "Plano Equipe: R$ 89 por mês, até 5 profissionais"],
@@ -449,7 +544,7 @@ eval/test_questions.jsonl <span class="c"># perguntas para testar antes do ar</s
   };
   const SOURCES = [
     { icon: icon("whatsapp"), label: "WhatsApp", color: "#25D366" },
-    { icon: icon("gmail"), label: "E-mail", color: "#EA4335" },
+    { icon: icon("gmail"), label: document.documentElement.lang === "en" ? "Email" : "E-mail", color: "#EA4335" },
     { icon: icon("slack"), label: "Slack", color: "#E9A8C0" },
   ];
   const OUTS = [
@@ -457,7 +552,10 @@ eval/test_questions.jsonl <span class="c"># perguntas para testar antes do ar</s
     { icon: icon("vercel"), label: "v0 / Vercel", color: "#ffffff" },
     { icon: icon("supabase"), label: "Supabase", color: "#3ECF8E" },
   ];
-  const HUBS = ["reembolso: 7 dias", "app iPhone: não tem", "Google Agenda", "plano Equipe R$ 89", "API: encaminhar", "sinal no pix"];
+  const EN = document.documentElement.lang === "en";
+  const HUBS = EN
+    ? ["refund: 7 days", "iPhone app: none", "Google Calendar", "Team plan R$ 89", "API: hand off", "Pix deposit"]
+    : ["reembolso: 7 dias", "app iPhone: não tem", "Google Agenda", "plano Equipe R$ 89", "API: encaminhar", "sinal no pix"];
 
   // pontos dentro do contorno de um cérebro visto de lado (coordenadas de -1 a 1)
   let seed = 11;
