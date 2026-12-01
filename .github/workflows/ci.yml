@@ -21,3 +21,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  bun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run typecheck
+      - run: bun run test
+      # o painel rodando no runtime do Bun, com o exemplo
+      - name: demo no runtime do Bun
+        run: |
+          mkdir -p /tmp/demo && cd /tmp/demo
+          bun "$GITHUB_WORKSPACE/src/cli.ts" demo --no-open --port 4460 &
+          for i in $(seq 1 50); do curl -sf localhost:4460/api/state > state.json && break; sleep 0.2; done
+          grep -q '"business":"Encaixe"' state.json

@@ -1,7 +1,7 @@
 {
   "name": "agent-brain-rag",
   "version": "0.1.0",
-  "description": "Deixe seu agente de IA mais inteligente com os dados da sua empresa: WhatsApp, e-mail e Slack viram uma base RAG revisada para Lovable, v0/Vercel, Supabase e Cursor. Local e open source.",
+  "description": "Make your AI agent smarter with your company's data: WhatsApp, email and Slack support history becomes a reviewed RAG knowledge base for Lovable, v0/Vercel, Supabase and Cursor. Local, open source, built for Brazilian Portuguese.",
   "keywords": [
     "rag",
     "ai-agent",
@@ -22,7 +22,8 @@
     "gemini",
     "lgpd",
     "vibe-coding",
-    "customer-support"
+    "customer-support",
+    "bun"
   ],
   "homepage": "https://viniciusteixeira.github.io/agent-brain-rag/",
   "repository": {
@@ -53,10 +54,12 @@
     "dev": "tsx src/cli.ts",
     "docs:teste": "tsx scripts/teste-real.ts",
     "docs:imagens": "tsx scripts/capturas.ts",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "engines": {
-    "node": ">=20.11"
+    "node": ">=20.11",
+    "bun": ">=1.1"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
